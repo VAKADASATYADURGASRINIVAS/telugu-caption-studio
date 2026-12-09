@@ -1,5 +1,7 @@
 import {
   ENGLISH_FONTS,
+  getFontLoadTargets,
+  getFontStack,
   sanitizeChromaSafeColor,
   TELUGU_FONTS,
 } from "../constants/studioPresets";
@@ -25,13 +27,17 @@ export async function preloadStudioFonts() {
   if (typeof document === "undefined" || !document.fonts) return;
   const loads = [];
   for (const f of TELUGU_FONTS) {
-    for (const w of f.weights) {
-      loads.push(document.fonts.load(`${w} 48px "${f.id}"`).catch(() => null));
+    for (const target of f.loadFonts || [f.id]) {
+      for (const w of f.weights) {
+        loads.push(document.fonts.load(`${w} 48px "${target}"`).catch(() => null));
+      }
     }
   }
   for (const f of ENGLISH_FONTS) {
-    for (const w of f.weights) {
-      loads.push(document.fonts.load(`${w} 36px "${f.id}"`).catch(() => null));
+    for (const target of f.loadFonts || [f.id]) {
+      for (const w of f.weights) {
+        loads.push(document.fonts.load(`${w} 36px "${target}"`).catch(() => null));
+      }
     }
   }
   await Promise.allSettled(loads);
@@ -39,7 +45,7 @@ export async function preloadStudioFonts() {
 }
 
 /**
- * Ensure active fonts for the selected caption language are loaded before drawing/exporting.
+ * Ensure active fonts (and their fallback Google targets) are loaded before drawing/exporting.
  */
 export async function ensureFontsLoaded(
   teluguStyle,
@@ -52,26 +58,22 @@ export async function ensureFontsLoaded(
   const needEnglish = captionLanguage === "english" || captionLanguage === "both";
 
   if (needTelugu && teluguStyle?.enabled) {
-    jobs.push(
-      document.fonts
-        .load(
-          `${teluguStyle.fontWeight || 700} ${teluguStyle.fontSize || 56}px "${
-            teluguStyle.fontFamily
-          }"`
-        )
-        .catch(() => null)
-    );
+    const tSize = teluguStyle.fontSize || 56;
+    const tWeight = teluguStyle.fontWeight || 700;
+    for (const target of getFontLoadTargets(teluguStyle.fontFamily, true)) {
+      jobs.push(
+        document.fonts.load(`${tWeight} ${tSize}px "${target}"`).catch(() => null)
+      );
+    }
   }
   if (needEnglish && englishStyle?.enabled) {
-    jobs.push(
-      document.fonts
-        .load(
-          `${englishStyle.fontWeight || 600} ${englishStyle.fontSize || 34}px "${
-            englishStyle.fontFamily
-          }"`
-        )
-        .catch(() => null)
-    );
+    const eSize = englishStyle.fontSize || 34;
+    const eWeight = englishStyle.fontWeight || 600;
+    for (const target of getFontLoadTargets(englishStyle.fontFamily, false)) {
+      jobs.push(
+        document.fonts.load(`${eWeight} ${eSize}px "${target}"`).catch(() => null)
+      );
+    }
   }
   await Promise.allSettled(jobs);
   await document.fonts.ready;
@@ -167,14 +169,22 @@ export function findActiveCaption(captions, currentTime, englishMode = "phonetic
   return resolveActiveWordSync(captions, currentTime, englishMode).caption;
 }
 
-function buildLineLayout(ctx, tokens, style, canvasWidth, canvasHeight, transform = "none") {
+function buildLineLayout(
+  ctx,
+  tokens,
+  style,
+  canvasWidth,
+  canvasHeight,
+  transform = "none",
+  isTelugu = false
+) {
   if (!style?.enabled || !tokens || tokens.length === 0) return null;
 
   const transformedTokens = tokens.map((t) => applyTextTransform(t, transform));
   const unitScale = Math.min(canvasWidth, canvasHeight) / 1080;
   const fontSize = Math.max(16, Math.round((style.fontSize || 48) * unitScale));
   const fontWeight = style.fontWeight || 600;
-  const fontFamily = `"${style.fontFamily}", "Noto Sans Telugu", sans-serif`;
+  const fontFamily = getFontStack(style.fontFamily, isTelugu);
   const fontString = `${fontWeight} ${fontSize}px ${fontFamily}`;
 
   ctx.save();
@@ -349,7 +359,7 @@ export function renderCaptionFrame(ctx, settings) {
   const showEnglish = captionLanguage === "english" || captionLanguage === "both";
 
   const teluguLayout = showTelugu
-    ? buildLineLayout(ctx, syncState.teluguTokens, teluguStyle, width, height, "none")
+    ? buildLineLayout(ctx, syncState.teluguTokens, teluguStyle, width, height, "none", true)
     : null;
   const englishLayout = showEnglish
     ? buildLineLayout(
@@ -358,7 +368,8 @@ export function renderCaptionFrame(ctx, settings) {
         englishStyle,
         width,
         height,
-        englishStyle?.textTransform || "none"
+        englishStyle?.textTransform || "none",
+        false
       )
     : null;
 

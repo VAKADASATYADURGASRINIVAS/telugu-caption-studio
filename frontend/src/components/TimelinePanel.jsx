@@ -37,15 +37,15 @@ export default function TimelinePanel({
       : "Telugu + Phonetic";
 
   return (
-    <aside className="w-full lg:w-[376px] xl:w-[412px] shrink-0 bg-[#16191F] border-t lg:border-t-0 lg:border-l border-white/[0.08] flex flex-col min-h-0">
+    <aside className="w-full lg:w-[376px] xl:w-[412px] shrink-0 bg-[#12151B] border-t lg:border-t-0 lg:border-l border-white/[0.08] flex flex-col min-h-0">
       <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
         <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9CA3AF]">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA3B2]">
             Caption Timeline
           </h2>
-          <p className="text-[11px] text-[#9CA3AF] mt-0.5">
+          <p className="text-[11px] text-[#9AA3B2] mt-0.5">
             {captions.length} segment{captions.length === 1 ? "" : "s"} • {modeSummary} •{" "}
-            <span className="font-mono text-[#F3F4F6]">
+            <span className="font-mono text-[#F4F6F8]">
               {audioDuration > 0 ? `${audioDuration.toFixed(3)}s` : "0.000s"}
             </span>
           </p>
@@ -55,19 +55,19 @@ export default function TimelinePanel({
           type="button"
           disabled={!hasAudio || audioDuration <= 0.2}
           onClick={onAddCaption}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#1D2129] hover:bg-[#272D38] text-[#EAB308] border border-[#EAB308]/30 text-xs font-medium disabled:opacity-40 transition-colors"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[#171B22] hover:bg-[#1E242E] text-[#EAB308] border border-[#EAB308]/30 text-xs font-medium disabled:opacity-40 transition-colors"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Segment
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
+      <div className="flex-1 overflow-y-auto divide-y divide-white/[0.06]">
         {captions.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-white/10 bg-[#1D2129]/40 p-6 text-center space-y-2">
-            <Clock className="w-6 h-6 text-[#9CA3AF] mx-auto" />
-            <p className="text-xs text-[#F3F4F6] font-medium">No caption segments yet</p>
-            <p className="text-[11px] text-[#9CA3AF]">
+          <div className="p-8 text-center space-y-2">
+            <Clock className="w-6 h-6 text-[#9AA3B2] mx-auto" />
+            <p className="text-xs text-[#F4F6F8] font-medium">No caption segments yet</p>
+            <p className="text-[11px] text-[#9AA3B2]">
               Upload a Telugu audio file or click Add Segment to create timed captions.
             </p>
           </div>
@@ -152,10 +152,10 @@ function CaptionSegmentCard({
 
   return (
     <div
-      className={`rounded-lg border transition-colors p-3 space-y-2.5 ${
+      className={`transition-colors p-3.5 space-y-2.5 border-l-2 ${
         isActive
-          ? "bg-[#1D2129] border-[#EAB308]/70"
-          : "bg-[#1D2129]/60 border-white/[0.07] hover:border-white/15"
+          ? "bg-[#171B22] border-l-[#EAB308]"
+          : "bg-transparent border-l-transparent hover:bg-[#171B22]/45"
       }`}
     >
       {/* Segment Header */}
@@ -167,8 +167,8 @@ function CaptionSegmentCard({
             title="Seek playhead to this caption"
             className={`px-2 py-0.5 rounded text-[11px] font-mono font-semibold shrink-0 transition-colors ${
               isActive
-                ? "bg-[#EAB308] text-[#0E1013]"
-                : "bg-[#0E1013] text-[#9CA3AF] hover:text-[#F3F4F6] border border-white/[0.08]"
+                ? "bg-[#EAB308] text-[#0B0D10]"
+                : "bg-[#0B0D10] text-[#9AA3B2] hover:text-[#F4F6F8] border border-white/[0.08]"
             }`}
           >
             #{caption.id}
@@ -194,10 +194,10 @@ function CaptionSegmentCard({
               }
             }}
             aria-label={`Segment ${caption.id} start time`}
-            className="w-[74px] bg-[#0E1013] border border-white/[0.08] focus:border-[#EAB308] rounded px-1.5 py-0.5 text-[11px] font-mono text-[#F3F4F6] text-center focus:outline-none"
+            className="w-[74px] bg-[#0B0D10] border border-white/[0.08] focus:border-[#EAB308] rounded px-1.5 py-0.5 text-[11px] font-mono text-[#F4F6F8] text-center focus:outline-none"
           />
 
-          <span className="text-[10px] text-[#9CA3AF]">→</span>
+          <span className="text-[10px] text-[#9AA3B2]">→</span>
 
           <input
             type="text"
@@ -219,7 +219,7 @@ function CaptionSegmentCard({
               }
             }}
             aria-label={`Segment ${caption.id} end time`}
-            className="w-[74px] bg-[#0E1013] border border-white/[0.08] focus:border-[#EAB308] rounded px-1.5 py-0.5 text-[11px] font-mono text-[#F3F4F6] text-center focus:outline-none"
+            className="w-[74px] bg-[#0B0D10] border border-white/[0.08] focus:border-[#EAB308] rounded px-1.5 py-0.5 text-[11px] font-mono text-[#F4F6F8] text-center focus:outline-none"
           />
         </div>
 
@@ -229,7 +229,7 @@ function CaptionSegmentCard({
               type="button"
               onClick={() => onAutoTransliterate(caption.id, caption.telugu)}
               title="Re-generate phonetic English from Telugu"
-              className="p-1.5 rounded hover:bg-[#0E1013] text-[#9CA3AF] hover:text-[#EAB308] transition-colors"
+              className="p-1.5 rounded hover:bg-[#0B0D10] text-[#9AA3B2] hover:text-[#EAB308] transition-colors"
             >
               <Languages className="w-3.5 h-3.5" />
             </button>
@@ -244,7 +244,7 @@ function CaptionSegmentCard({
                 ? "Split segment at current playhead"
                 : "Split segment in half"
             }
-            className="p-1.5 rounded hover:bg-[#0E1013] text-[#9CA3AF] hover:text-[#F3F4F6] disabled:opacity-30 transition-colors"
+            className="p-1.5 rounded hover:bg-[#0B0D10] text-[#9AA3B2] hover:text-[#F4F6F8] disabled:opacity-30 transition-colors"
           >
             <Scissors className="w-3.5 h-3.5" />
           </button>
@@ -253,7 +253,7 @@ function CaptionSegmentCard({
             type="button"
             onClick={() => onDeleteCaption(caption.id)}
             title="Delete segment"
-            className="p-1.5 rounded hover:bg-[#0E1013] text-[#9CA3AF] hover:text-[#F59E0B] transition-colors"
+            className="p-1.5 rounded hover:bg-[#0B0D10] text-[#9AA3B2] hover:text-[#F59E0B] transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -263,7 +263,7 @@ function CaptionSegmentCard({
       {/* Telugu Script Input */}
       {showTelugu && (
         <div className="space-y-1">
-          <div className="flex items-center justify-between text-[10px] text-[#9CA3AF]">
+          <div className="flex items-center justify-between text-[10px] text-[#9AA3B2]">
             <span>తెలుగు Script</span>
             <button
               type="button"
@@ -279,7 +279,7 @@ function CaptionSegmentCard({
             onChange={(e) => onUpdateCaption(caption.id, { telugu: e.target.value })}
             placeholder="తెలుగు క్యాప్షన్ నమోదు చేయండి..."
             style={{ fontFamily: '"Noto Sans Telugu", sans-serif' }}
-            className="w-full resize-none rounded-md bg-[#0E1013] border border-white/[0.08] focus:border-[#EAB308] px-2.5 py-1.5 text-[13px] text-[#F3F4F6] leading-snug focus:outline-none"
+            className="w-full resize-none rounded bg-[#0B0D10] border border-white/[0.08] focus:border-[#EAB308] px-2.5 py-1.5 text-[13px] text-[#F4F6F8] leading-snug focus:outline-none"
           />
         </div>
       )}
@@ -287,7 +287,7 @@ function CaptionSegmentCard({
       {/* English Phonetic or Meaning Input */}
       {showEnglish && (
         <div className="space-y-1">
-          <div className="flex items-center justify-between text-[10px] text-[#9CA3AF]">
+          <div className="flex items-center justify-between text-[10px] text-[#9AA3B2]">
             <span>
               {englishMode === "meaning"
                 ? "English Meaning"
@@ -312,12 +312,12 @@ function CaptionSegmentCard({
                 ? "English meaning / translation..."
                 : "English phonetic (Telugish) text..."
             }
-            className="w-full resize-none rounded-md bg-[#0E1013] border border-white/[0.08] focus:border-[#EAB308] px-2.5 py-1.5 text-xs text-[#F3F4F6] leading-snug focus:outline-none"
+            className="w-full resize-none rounded bg-[#0B0D10] border border-white/[0.08] focus:border-[#EAB308] px-2.5 py-1.5 text-xs text-[#F4F6F8] leading-snug focus:outline-none"
           />
         </div>
       )}
 
-      {/* Word-Level Audio Sync Chips (shown when Telugu or Phonetic alignment matches) */}
+      {/* Word-Level Audio Sync Chips */}
       {words.length > 0 && !(captionLanguage === "english" && englishMode === "meaning") && (
         <div className="flex flex-wrap gap-1 pt-0.5">
           {words.map((w, idx) => {
@@ -333,8 +333,8 @@ function CaptionSegmentCard({
                 title={`${w.start.toFixed(2)}s → ${w.end.toFixed(2)}s`}
                 className={`px-1.5 py-0.5 rounded text-[10px] transition-colors border ${
                   wordActive
-                    ? "bg-[#EAB308]/25 border-[#EAB308] text-[#F3F4F6]"
-                    : "bg-[#0E1013]/80 border-white/[0.06] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                    ? "bg-[#EAB308]/20 border-[#EAB308] text-[#F4F6F8]"
+                    : "bg-[#0B0D10] border-white/[0.06] text-[#9AA3B2] hover:text-[#F4F6F8]"
                 }`}
               >
                 {chipText}

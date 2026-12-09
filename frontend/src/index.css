@@ -10,31 +10,31 @@ html,
 body,
 #root {
   height: 100%;
-  background-color: #0e1013;
-  color: #f3f4f6;
-  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  background-color: #0b0d10;
+  color: #f4f6f8;
+  font-family: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
-/* Subtle studio scrollbars */
+/* Minimalist studio scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0e1013;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #272c36;
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a4150;
+  background: rgba(255, 255, 255, 0.2);
 }
 
-/* Clean custom range input styling for studio scrubbers & sliders */
+/* Clean hairline range slider */
 input[type="range"].studio-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -43,19 +43,19 @@ input[type="range"].studio-slider {
 }
 
 input[type="range"].studio-slider::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 3px;
   border-radius: 9999px;
-  background: #2a303c;
+  background: #232934;
 }
 
 input[type="range"].studio-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  height: 14px;
-  width: 14px;
+  height: 13px;
+  width: 13px;
   border-radius: 9999px;
   background: #eab308;
-  border: 2px solid #0e1013;
+  border: 2px solid #0b0d10;
   margin-top: -5px;
   transition: transform 120ms ease, background-color 120ms ease;
 }
@@ -66,21 +66,15 @@ input[type="range"].studio-slider:hover::-webkit-slider-thumb {
 }
 
 input[type="range"].studio-slider::-moz-range-track {
-  height: 4px;
+  height: 3px;
   border-radius: 9999px;
-  background: #2a303c;
+  background: #232934;
 }
 
 input[type="range"].studio-slider::-moz-range-thumb {
-  height: 14px;
-  width: 14px;
+  height: 13px;
+  width: 13px;
   border-radius: 9999px;
   background: #eab308;
-  border: 2px solid #0e1013;
-}
-
-/* Transparency checkerboard for small chroma swatches only */
-.studio-panel {
-  background-color: #16191f;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 2px solid #0b0d10;
 }

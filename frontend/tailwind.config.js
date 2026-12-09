@@ -5,18 +5,18 @@ export default {
     extend: {
       colors: {
         studio: {
-          bg: "#0E1013",
-          panel: "#16191F",
-          surface: "#1D2129",
-          text: "#F3F4F6",
-          muted: "#9CA3AF",
+          bg: "#0B0D10",
+          panel: "#12151B",
+          surface: "#171B22",
+          text: "#F4F6F8",
+          muted: "#9AA3B2",
           amber: "#EAB308",
           amberHover: "#F59E0B",
           emerald: "#10B981",
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', '"Inter"', "system-ui", "sans-serif"],
+        sans: ['"Inter"', '"Plus Jakarta Sans"', "system-ui", "sans-serif"],
         mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"],
       },
     },

@@ -635,7 +635,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-dvh lg:h-dvh flex flex-col bg-[#0E1013] text-[#F3F4F6] lg:overflow-hidden">
+    <div className="min-h-dvh lg:h-dvh flex flex-col bg-[#0B0D10] text-[#F4F6F8] lg:overflow-hidden">
       {/* Hidden backing <audio> element driven for preview & exact-duration Web Audio capture */}
       <audio
         ref={audioRef}
