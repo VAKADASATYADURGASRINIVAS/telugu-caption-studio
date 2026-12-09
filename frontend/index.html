@@ -1,9 +1,17 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VaniScreen Studio — Telugu Dual-Caption Chroma Key Suite</title>
+    <script>
+      try {
+        var saved = localStorage.getItem("vaniscreen-theme");
+        if (saved === "bright" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -15,7 +23,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#0B0D10] text-[#F4F6F8] antialiased selection:bg-[#EAB308]/30 selection:text-[#F4F6F8]">
+  <body class="antialiased selection:bg-[#EAB308]/30">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

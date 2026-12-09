@@ -93,32 +93,32 @@ export default function CenterStage({
   };
 
   return (
-    <main className="flex-1 min-w-0 min-h-0 flex flex-col bg-[#0B0D10]">
+    <main className="flex-1 min-w-0 min-h-0 flex flex-col bg-[var(--studio-stage)] transition-colors">
       {/* Studio Monitor Status Header */}
-      <div className="px-4 py-2.5 border-b border-white/[0.08] bg-[#12151B]/90 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+      <div className="px-4 py-2.5 border-b border-[var(--studio-border)] bg-[var(--studio-panel)] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 transition-colors">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 font-medium text-[#F4F6F8]">
+          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--studio-text)]">
             <span
               className={`w-1.5 h-1.5 rounded-full ${
-                hasAudio ? "bg-[#10B981]" : "bg-[#9AA3B2]"
+                hasAudio ? "bg-[#10B981]" : "bg-[var(--studio-muted)]"
               }`}
             />
             {isExporting ? "Rendering Chroma Stream" : hasAudio ? "Audio Synced" : "No Audio"}
           </span>
-          <span className="text-white/15">|</span>
-          <span className="font-mono text-[#9AA3B2]">
+          <span className="text-[var(--studio-border-strong)]">|</span>
+          <span className="font-mono text-[var(--studio-muted)]">
             {aspectRatio.width}×{aspectRatio.height}
           </span>
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#171B22] border border-white/[0.06] text-[11px] font-mono text-[#F4F6F8]">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[var(--studio-surface)] border border-[var(--studio-border)] text-[11px] font-mono text-[var(--studio-text)]">
             <span
-              className="w-2.5 h-2.5 rounded-sm border border-white/25"
+              className="w-2.5 h-2.5 rounded-sm border border-[var(--studio-border-strong)]"
               style={{ backgroundColor: chromaMode.hex }}
             />
             {chromaMode.hex}
           </span>
         </div>
 
-        <div className="text-[11px] text-[#9AA3B2]">
+        <div className="text-[11px] text-[var(--studio-muted)]">
           {showSafeZones && !isExporting ? (
             <span>Safe-zone guides active (excluded from export)</span>
           ) : (
@@ -133,7 +133,7 @@ export default function CenterStage({
         className="flex-1 min-h-[260px] flex items-center justify-center p-4 overflow-hidden relative"
       >
         <div
-          className="relative rounded-md overflow-hidden shadow-2xl border border-white/[0.1] bg-black select-none"
+          className="relative rounded-md overflow-hidden shadow-2xl border border-[var(--studio-border-strong)] bg-black select-none"
           style={{
             width: `${boxSize.width}px`,
             height: `${boxSize.height}px`,
@@ -165,14 +165,14 @@ export default function CenterStage({
       </div>
 
       {/* Transport + Visual Timeline + Export Controls */}
-      <div className="shrink-0 bg-[#12151B] border-t border-white/[0.08] px-4 py-3 space-y-3">
+      <div className="shrink-0 bg-[var(--studio-panel)] border-t border-[var(--studio-border)] px-4 py-3 space-y-3 transition-colors">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             disabled={!hasAudio || isExporting}
             onClick={() => onSeek(0)}
             title="Jump to start (00:00.000)"
-            className="p-2 rounded-md bg-[#171B22] hover:bg-[#1E242E] text-[#9AA3B2] hover:text-[#F4F6F8] border border-white/[0.06] disabled:opacity-40 transition-colors"
+            className="p-2 rounded-md bg-[var(--studio-surface)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-muted)] hover:text-[var(--studio-text)] border border-[var(--studio-border)] disabled:opacity-40 transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -183,8 +183,8 @@ export default function CenterStage({
             onClick={onTogglePlay}
             className={`h-8 px-3.5 rounded-md inline-flex items-center gap-2 text-xs font-semibold transition-colors disabled:opacity-40 ${
               isPlaying
-                ? "bg-[#EAB308] text-[#0B0D10]"
-                : "bg-[#171B22] hover:bg-[#1E242E] text-[#F4F6F8] border border-white/[0.08]"
+                ? "bg-[#EAB308] text-[#0F1218]"
+                : "bg-[var(--studio-surface)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-text)] border border-[var(--studio-border)]"
             }`}
           >
             {isPlaying ? (
@@ -214,9 +214,9 @@ export default function CenterStage({
             />
           </div>
 
-          <div className="font-mono text-xs tabular-nums text-[#F4F6F8] bg-[#0B0D10] px-2.5 py-1 rounded border border-white/[0.06] shrink-0">
-            <span className="text-[#EAB308]">{formatTimecode(currentTime)}</span>
-            <span className="text-[#9AA3B2]"> / {formatTimecode(audioDuration)}</span>
+          <div className="font-mono text-xs tabular-nums text-[var(--studio-text)] bg-[var(--studio-input)] px-2.5 py-1 rounded border border-[var(--studio-border)] shrink-0">
+            <span className="text-[var(--studio-accent-text)]">{formatTimecode(currentTime)}</span>
+            <span className="text-[var(--studio-muted)]"> / {formatTimecode(audioDuration)}</span>
           </div>
 
           <button
@@ -224,7 +224,7 @@ export default function CenterStage({
             disabled={!hasAudio}
             onClick={onToggleMute}
             title={isMuted ? "Unmute monitor" : "Mute monitor"}
-            className="p-2 rounded-md bg-[#171B22] hover:bg-[#1E242E] text-[#9AA3B2] hover:text-[#F4F6F8] border border-white/[0.06] disabled:opacity-40 transition-colors"
+            className="p-2 rounded-md bg-[var(--studio-surface)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-muted)] hover:text-[var(--studio-text)] border border-[var(--studio-border)] disabled:opacity-40 transition-colors"
           >
             {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </button>
@@ -232,7 +232,7 @@ export default function CenterStage({
 
         {/* Visual Multi-Segment Timeline Track */}
         <div className="space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-mono text-[#9AA3B2]">
+          <div className="flex items-center justify-between text-[10px] font-mono text-[var(--studio-muted)]">
             <span>00:00.0</span>
             <span>Timeline Track ({captions.length} segments)</span>
             <span>{formatCompactTime(audioDuration)}</span>
@@ -240,7 +240,7 @@ export default function CenterStage({
 
           <div
             onClick={handleTrackClick}
-            className="relative h-7 rounded bg-[#171B22] border border-white/[0.06] overflow-hidden cursor-pointer select-none"
+            className="relative h-7 rounded bg-[var(--studio-surface)] border border-[var(--studio-border)] overflow-hidden cursor-pointer select-none"
           >
             {audioDuration > 0 &&
               captions.map((cap) => {
@@ -265,8 +265,8 @@ export default function CenterStage({
                     }`}
                     className={`absolute top-1 bottom-1 rounded-sm px-1 text-[10px] truncate text-left transition-colors ${
                       isActive
-                        ? "bg-[#EAB308]/25 border border-[#EAB308] text-[#F4F6F8]"
-                        : "bg-[#222834] hover:bg-[#2A3140] border border-white/[0.08] text-[#9AA3B2]"
+                        ? "bg-[var(--studio-accent-tint)] border border-[#EAB308] text-[var(--studio-text)]"
+                        : "bg-[var(--studio-panel)] hover:bg-[var(--studio-surface-hover)] border border-[var(--studio-border)] text-[var(--studio-muted)]"
                     }`}
                     style={{
                       left: `${leftPct}%`,
@@ -298,15 +298,15 @@ export default function CenterStage({
             {isExporting ? (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#F4F6F8] font-medium">
+                  <span className="text-[var(--studio-text)] font-medium">
                     Encoding {chromaMode.shortLabel} ({aspectRatio.shortLabel})...
                   </span>
-                  <span className="font-mono text-[#EAB308] tabular-nums">
+                  <span className="font-mono text-[var(--studio-accent-text)] tabular-nums">
                     {exportProgress}% • {formatTimecode(exportCurrentTime)} /{" "}
                     {formatTimecode(audioDuration)}
                   </span>
                 </div>
-                <div className="h-1.5 rounded-full bg-[#0B0D10] overflow-hidden border border-white/[0.06]">
+                <div className="h-1.5 rounded-full bg-[var(--studio-input)] overflow-hidden border border-[var(--studio-border)]">
                   <div
                     className="h-full bg-[#EAB308] transition-all duration-150"
                     style={{ width: `${exportProgress}%` }}
@@ -314,14 +314,14 @@ export default function CenterStage({
                 </div>
               </div>
             ) : exportError ? (
-              <p className="text-xs text-[#F59E0B]">{exportError}</p>
+              <p className="text-xs text-[var(--studio-accent-text)]">{exportError}</p>
             ) : exportResult ? (
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="inline-flex items-center gap-1.5 text-[#10B981] font-medium">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   Ready: {exportResult.filename}
                 </span>
-                <span className="text-[#9AA3B2] font-mono text-[11px]">
+                <span className="text-[var(--studio-muted)] font-mono text-[11px]">
                   Audio {exportResult.targetDuration.toFixed(3)}s • Video{" "}
                   {exportResult.measuredDuration.toFixed(3)}s •{" "}
                   {formatFileSize(exportResult.fileSizeBytes)}
@@ -329,16 +329,16 @@ export default function CenterStage({
                 <a
                   href={exportResult.url}
                   download={exportResult.filename}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#171B22] hover:bg-[#1E242E] text-[#EAB308] border border-[#EAB308]/30 font-medium"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--studio-surface)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-accent-text)] border border-[#EAB308]/35 font-medium"
                 >
                   <Download className="w-3 h-3" />
                   Save Again
                 </a>
               </div>
             ) : (
-              <p className="text-xs text-[#9AA3B2]">
+              <p className="text-xs text-[var(--studio-muted)]">
                 Video duration locked to{" "}
-                <span className="font-mono text-[#F4F6F8]">
+                <span className="font-mono text-[var(--studio-text)]">
                   {audioDuration > 0 ? `${audioDuration.toFixed(3)}s` : "0.000s"}
                 </span>{" "}
                 for clean chroma-key blending in Premiere, Resolve, CapCut & VN.
@@ -351,7 +351,7 @@ export default function CenterStage({
               <button
                 type="button"
                 onClick={onCancelExport}
-                className="px-4 py-2 rounded-md bg-[#171B22] hover:bg-[#1E242E] text-[#F4F6F8] border border-white/15 text-xs font-semibold inline-flex items-center gap-2"
+                className="px-4 py-2 rounded-md bg-[var(--studio-surface)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-text)] border border-[var(--studio-border-strong)] text-xs font-semibold inline-flex items-center gap-2"
               >
                 <Square className="w-3.5 h-3.5 fill-current text-[#F59E0B]" />
                 Cancel ({exportProgress}%)
@@ -361,7 +361,7 @@ export default function CenterStage({
                 type="button"
                 disabled={!hasAudio || audioDuration <= 0}
                 onClick={onStartExport}
-                className="px-4 py-2 rounded-md bg-[#EAB308] hover:bg-[#F59E0B] text-[#0B0D10] font-semibold text-xs inline-flex items-center gap-2 transition-colors disabled:opacity-40"
+                className="px-4 py-2 rounded-md bg-[#EAB308] hover:bg-[#F59E0B] text-[#0F1218] font-semibold text-xs inline-flex items-center gap-2 transition-colors disabled:opacity-40"
               >
                 <Film className="w-4 h-4" />
                 {exportButtonLabel}

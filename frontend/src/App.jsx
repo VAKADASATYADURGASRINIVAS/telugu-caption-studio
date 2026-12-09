@@ -60,11 +60,32 @@ export default function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
 
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem("vaniscreen-theme");
+      return saved === "bright" ? "bright" : "dark";
+    } catch {
+      return "dark";
+    }
+  });
   const [backendHealth, setBackendHealth] = useState(null);
   const [provider, setProvider] = useState("auto");
   const [englishMode, setEnglishMode] = useState("phonetic");
   const [captionLanguage, setCaptionLanguage] = useState("telugu");
   const [highlightActiveWord, setHighlightActiveWord] = useState(true);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      window.localStorage.setItem("vaniscreen-theme", theme);
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === "dark" ? "bright" : "dark"));
+  }, []);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [transcribeError, setTranscribeError] = useState("");
   const [activeProviderUsed, setActiveProviderUsed] = useState("");
@@ -635,7 +656,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-dvh lg:h-dvh flex flex-col bg-[#0B0D10] text-[#F4F6F8] lg:overflow-hidden">
+    <div className="min-h-dvh lg:h-dvh flex flex-col bg-[var(--studio-bg)] text-[var(--studio-text)] lg:overflow-hidden transition-colors">
       {/* Hidden backing <audio> element driven for preview & exact-duration Web Audio capture */}
       <audio
         ref={audioRef}
@@ -658,6 +679,8 @@ export default function App() {
         backendHealth={backendHealth}
         activeProviderUsed={activeProviderUsed}
         onLoadDemo={loadDemoProject}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row">

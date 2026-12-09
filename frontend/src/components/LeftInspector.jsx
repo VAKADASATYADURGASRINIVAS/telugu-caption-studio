@@ -128,12 +128,12 @@ export default function LeftInspector({
   const showFontsAndControls = activeCategory === "all" || activeCategory === "fonts";
 
   return (
-    <aside className="w-full lg:w-[364px] xl:w-[384px] shrink-0 bg-[#12151B] border-b lg:border-b-0 lg:border-r border-white/[0.08] overflow-y-auto divide-y divide-white/[0.06]">
+    <aside className="w-full lg:w-[364px] xl:w-[384px] shrink-0 bg-[var(--studio-panel)] border-b lg:border-b-0 lg:border-r border-[var(--studio-border)] overflow-y-auto divide-y divide-[var(--studio-border)] transition-colors">
       {/* 1. Audio Source Uploader & Provider Selection */}
       <section className="p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA3B2] flex items-center gap-1.5">
-            <Upload className="w-3.5 h-3.5 text-[#EAB308]" />
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
+            <Upload className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
             Audio Source
           </h2>
           {audioDuration > 0 && (
@@ -165,8 +165,8 @@ export default function LeftInspector({
           }}
           className={`rounded-lg border border-dashed p-3.5 cursor-pointer transition-colors ${
             isDragging
-              ? "border-[#EAB308] bg-[#EAB308]/10"
-              : "border-white/[0.12] bg-[#171B22]/80 hover:border-white/25 hover:bg-[#171B22]"
+              ? "border-[#EAB308] bg-[var(--studio-accent-tint)]"
+              : "border-[var(--studio-border-strong)] bg-[var(--studio-surface-soft)] hover:border-[#EAB308]/60 hover:bg-[var(--studio-surface-hover)]"
           }`}
         >
           <input
@@ -180,20 +180,20 @@ export default function LeftInspector({
             }}
           />
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-md bg-[#12151B] border border-white/[0.08] flex items-center justify-center shrink-0">
+            <div className="h-9 w-9 rounded-md bg-[var(--studio-panel)] border border-[var(--studio-border)] flex items-center justify-center shrink-0">
               {isTranscribing ? (
-                <Loader2 className="w-4 h-4 text-[#EAB308] animate-spin" />
+                <Loader2 className="w-4 h-4 text-[var(--studio-accent-text)] animate-spin" />
               ) : (
-                <Upload className="w-4 h-4 text-[#EAB308]" />
+                <Upload className="w-4 h-4 text-[var(--studio-accent-text)]" />
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-[#F4F6F8] truncate">
+              <p className="text-xs font-medium text-[var(--studio-text)] truncate">
                 {isTranscribing
                   ? "Transcribing Telugu audio..."
                   : audioName || "Drop Telugu audio here"}
               </p>
-              <p className="text-[11px] text-[#9AA3B2] mt-0.5">
+              <p className="text-[11px] text-[var(--studio-muted)] mt-0.5">
                 .mp3, .wav, .m4a, .ogg
               </p>
             </div>
@@ -204,7 +204,7 @@ export default function LeftInspector({
           <select
             value={provider}
             onChange={(e) => onProviderChange(e.target.value)}
-            className="flex-1 bg-[#171B22] border border-white/[0.08] rounded-md px-2.5 py-1.5 text-xs text-[#F4F6F8] focus:outline-none focus:border-[#EAB308]"
+            className="flex-1 bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
             aria-label="Transcription Provider"
           >
             <option value="auto">Provider: Auto (Gemini → Groq)</option>
@@ -218,7 +218,7 @@ export default function LeftInspector({
               disabled={isTranscribing}
               onClick={onRetranscribe}
               title="Re-run backend transcription"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[#171B22] hover:bg-[#1E242E] text-[#F4F6F8] border border-white/[0.08] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--studio-surface)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-text)] border border-[var(--studio-border)] disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isTranscribing ? "animate-spin" : ""}`} />
               Re-sync
@@ -227,20 +227,20 @@ export default function LeftInspector({
         </div>
 
         {backendHealth && (
-          <div className="flex items-center gap-2.5 text-[10px] text-[#9AA3B2]">
+          <div className="flex items-center gap-2.5 text-[10px] text-[var(--studio-muted)]">
             <span className="inline-flex items-center gap-1">
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  geminiEnabled ? "bg-[#10B981]" : "bg-white/20"
+                  geminiEnabled ? "bg-[#10B981]" : "bg-[var(--studio-border-strong)]"
                 }`}
               />
               Gemini {geminiEnabled ? "ready" : "unset"}
             </span>
-            <span className="text-white/15">•</span>
+            <span className="text-[var(--studio-border-strong)]">•</span>
             <span className="inline-flex items-center gap-1">
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  groqEnabled ? "bg-[#10B981]" : "bg-white/20"
+                  groqEnabled ? "bg-[#10B981]" : "bg-[var(--studio-border-strong)]"
                 }`}
               />
               Groq {groqEnabled ? "ready" : "unset"}
@@ -249,15 +249,15 @@ export default function LeftInspector({
         )}
 
         {transcribeError && (
-          <div className="rounded-md bg-[#171B22] border border-[#F59E0B]/35 p-2.5 text-xs space-y-1.5">
-            <div className="flex items-start gap-2 text-[#F59E0B]">
+          <div className="rounded-md bg-[var(--studio-surface)] border border-[#F59E0B]/40 p-2.5 text-xs space-y-1.5">
+            <div className="flex items-start gap-2 text-[var(--studio-accent-text)]">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <p className="leading-snug">{transcribeError}</p>
             </div>
             <button
               type="button"
               onClick={onUseOfflineFallback}
-              className="text-[11px] font-medium text-[#EAB308] hover:underline"
+              className="text-[11px] font-medium text-[var(--studio-accent-text)] hover:underline"
             >
               Populate offline starter captions for this audio →
             </button>
@@ -268,11 +268,11 @@ export default function LeftInspector({
       {/* 2. Caption Script Mode & English Format */}
       <section className="p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA3B2] flex items-center gap-1.5">
-            <Languages className="w-3.5 h-3.5 text-[#EAB308]" />
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
+            <Languages className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
             Caption Script Mode
           </h2>
-          <span className="text-[10px] text-[#9AA3B2]">Live switch</span>
+          <span className="text-[10px] text-[var(--studio-muted)]">Live switch</span>
         </div>
 
         <div
@@ -291,14 +291,14 @@ export default function LeftInspector({
                 onClick={() => onCaptionLanguageChange(opt.id)}
                 className={`flex items-center justify-between px-3 py-2 rounded-md border text-xs font-medium transition-colors ${
                   active
-                    ? "bg-[#EAB308]/12 border-[#EAB308]/70 text-[#F4F6F8]"
-                    : "bg-[#171B22]/60 border-white/[0.06] text-[#9AA3B2] hover:border-white/15 hover:text-[#F4F6F8]"
+                    ? "bg-[var(--studio-accent-tint)] border-[#EAB308]/75 text-[var(--studio-text)]"
+                    : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)] hover:text-[var(--studio-text)]"
                 }`}
               >
                 <span>{opt.label}</span>
                 <span
                   className={`text-[11px] font-mono ${
-                    active ? "text-[#EAB308]" : "text-[#9AA3B2]/70"
+                    active ? "text-[var(--studio-accent-text)]" : "text-[var(--studio-muted)]"
                   }`}
                 >
                   {opt.short}
@@ -309,15 +309,15 @@ export default function LeftInspector({
         </div>
 
         <div className="space-y-1.5 pt-0.5">
-          <span className="block text-[11px] text-[#9AA3B2]">English Line Format</span>
-          <div className="grid grid-cols-2 p-0.5 rounded-md bg-[#0B0D10] border border-white/[0.07]">
+          <span className="block text-[11px] text-[var(--studio-muted)]">English Line Format</span>
+          <div className="grid grid-cols-2 p-0.5 rounded-md bg-[var(--studio-input)] border border-[var(--studio-border)]">
             <button
               type="button"
               onClick={() => onEnglishModeChange("phonetic")}
               className={`py-1.5 rounded text-[11px] font-medium transition-colors ${
                 englishMode === "phonetic"
-                  ? "bg-[#171B22] text-[#EAB308]"
-                  : "text-[#9AA3B2] hover:text-[#F4F6F8]"
+                  ? "bg-[var(--studio-surface)] text-[var(--studio-accent-text)] shadow-sm"
+                  : "text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
               }`}
             >
               Phonetic (Telugish)
@@ -327,8 +327,8 @@ export default function LeftInspector({
               onClick={() => onEnglishModeChange("meaning")}
               className={`py-1.5 rounded text-[11px] font-medium transition-colors ${
                 englishMode === "meaning"
-                  ? "bg-[#171B22] text-[#EAB308]"
-                  : "text-[#9AA3B2] hover:text-[#F4F6F8]"
+                  ? "bg-[var(--studio-surface)] text-[var(--studio-accent-text)] shadow-sm"
+                  : "text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
               }`}
             >
               English Meaning
@@ -336,7 +336,7 @@ export default function LeftInspector({
           </div>
         </div>
 
-        <label className="flex items-center justify-between text-[11px] text-[#9AA3B2] cursor-pointer select-none pt-0.5">
+        <label className="flex items-center justify-between text-[11px] text-[var(--studio-muted)] cursor-pointer select-none pt-0.5">
           <span>Highlight active spoken word</span>
           <input
             type="checkbox"
@@ -350,7 +350,7 @@ export default function LeftInspector({
       {/* 3. Studio Category Tabs + Trending + 10 Templates */}
       <section className="p-4 space-y-4">
         <div
-          className="grid grid-cols-4 p-0.5 rounded-md bg-[#0B0D10] border border-white/[0.07]"
+          className="grid grid-cols-4 p-0.5 rounded-md bg-[var(--studio-input)] border border-[var(--studio-border)]"
           role="tablist"
           aria-label="Inspector Categories"
         >
@@ -365,8 +365,8 @@ export default function LeftInspector({
                 onClick={() => setActiveCategory(cat.id)}
                 className={`py-1.5 rounded text-[11px] font-semibold transition-colors ${
                   active
-                    ? "bg-[#171B22] text-[#F59E0B]"
-                    : "text-[#9AA3B2] hover:text-[#F4F6F8]"
+                    ? "bg-[var(--studio-surface)] text-[var(--studio-accent-text)] shadow-sm"
+                    : "text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
                 }`}
               >
                 {cat.label}
@@ -378,11 +378,11 @@ export default function LeftInspector({
         {showTrending && (
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA3B2] flex items-center gap-1.5">
-                <Flame className="w-3.5 h-3.5 text-[#F59E0B]" />
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
+                <Flame className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
                 Trending
               </h2>
-              <span className="text-[10px] text-[#9AA3B2]">
+              <span className="text-[10px] text-[var(--studio-muted)]">
                 {Object.keys(TRENDING_PRESETS).length} styles
               </span>
             </div>
@@ -396,25 +396,25 @@ export default function LeftInspector({
                     onClick={() => onApplyPreset(preset.id)}
                     className={`text-left p-2.5 rounded-md border transition-colors ${
                       active
-                        ? "bg-[#171B22] border-[#F59E0B] text-[#F4F6F8]"
-                        : "bg-[#171B22]/45 border-white/[0.06] text-[#9AA3B2] hover:border-white/15 hover:text-[#F4F6F8]"
+                        ? "bg-[var(--studio-surface)] border-[#F59E0B] text-[var(--studio-text)]"
+                        : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)] hover:text-[var(--studio-text)]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[11px] font-semibold truncate text-[#F4F6F8]">
+                      <span className="text-[11px] font-semibold truncate text-[var(--studio-text)]">
                         {preset.name}
                       </span>
                       {preset.badge && (
                         <span
                           className={`text-[9px] font-mono shrink-0 ${
-                            active ? "text-[#F59E0B]" : "text-[#9AA3B2]"
+                            active ? "text-[var(--studio-accent-text)]" : "text-[var(--studio-muted)]"
                           }`}
                         >
                           {preset.badge}
                         </span>
                       )}
                     </div>
-                    <p className="text-[10px] text-[#9AA3B2] mt-1 line-clamp-1 leading-tight">
+                    <p className="text-[10px] text-[var(--studio-muted)] mt-1 line-clamp-1 leading-tight">
                       {preset.tagline}
                     </p>
                   </button>
@@ -427,11 +427,11 @@ export default function LeftInspector({
         {showTemplates && (
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA3B2] flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-[#EAB308]" />
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
                 Studio Templates
               </h2>
-              <span className="text-[10px] text-[#9AA3B2]">
+              <span className="text-[10px] text-[var(--studio-muted)]">
                 {Object.keys(TEMPLATE_PRESETS).length} presets
               </span>
             </div>
@@ -445,19 +445,19 @@ export default function LeftInspector({
                     onClick={() => onApplyPreset(preset.id)}
                     className={`text-left p-2.5 rounded-md border transition-colors ${
                       active
-                        ? "bg-[#171B22] border-[#F59E0B] text-[#F4F6F8]"
-                        : "bg-[#171B22]/45 border-white/[0.06] text-[#9AA3B2] hover:border-white/15 hover:text-[#F4F6F8]"
+                        ? "bg-[var(--studio-surface)] border-[#F59E0B] text-[var(--studio-text)]"
+                        : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)] hover:text-[var(--studio-text)]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[11px] font-semibold truncate text-[#F4F6F8]">
+                      <span className="text-[11px] font-semibold truncate text-[var(--studio-text)]">
                         {preset.name}
                       </span>
                       {active && (
                         <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shrink-0" />
                       )}
                     </div>
-                    <p className="text-[10px] text-[#9AA3B2] mt-1 line-clamp-1 leading-tight">
+                    <p className="text-[10px] text-[var(--studio-muted)] mt-1 line-clamp-1 leading-tight">
                       {preset.tagline}
                     </p>
                   </button>
@@ -470,8 +470,8 @@ export default function LeftInspector({
 
       {/* 4. Chroma Key & Frame Controls */}
       <section className="p-4 space-y-3">
-        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA3B2] flex items-center gap-1.5">
-          <Film className="w-3.5 h-3.5 text-[#EAB308]" />
+        <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
+          <Film className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
           Chroma Key & Frame
         </h2>
 
@@ -485,12 +485,12 @@ export default function LeftInspector({
                 onClick={() => onChromaChange(mode.id)}
                 className={`flex items-center gap-2 px-2.5 py-2 rounded-md border text-xs font-medium transition-colors ${
                   selected
-                    ? "bg-[#171B22] border-[#EAB308] text-[#F4F6F8]"
-                    : "bg-[#171B22]/45 border-white/[0.06] text-[#9AA3B2] hover:border-white/15"
+                    ? "bg-[var(--studio-surface)] border-[#EAB308] text-[var(--studio-text)]"
+                    : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)]"
                 }`}
               >
                 <span
-                  className="w-3.5 h-3.5 rounded-sm border border-white/25 shrink-0"
+                  className="w-3.5 h-3.5 rounded-sm border border-[var(--studio-border-strong)] shrink-0"
                   style={{ backgroundColor: mode.hex }}
                 />
                 <span className="truncate">{mode.label}</span>
@@ -509,8 +509,8 @@ export default function LeftInspector({
                 onClick={() => onAspectRatioChange(ar.id)}
                 className={`py-1.5 px-2 rounded-md border text-[11px] font-medium transition-colors ${
                   active
-                    ? "bg-[#EAB308]/12 border-[#EAB308]/75 text-[#EAB308]"
-                    : "bg-[#171B22]/50 border-white/[0.06] text-[#9AA3B2] hover:text-[#F4F6F8]"
+                    ? "bg-[var(--studio-accent-tint)] border-[#EAB308]/75 text-[var(--studio-accent-text)]"
+                    : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
                 }`}
               >
                 {ar.label.split(" ")[0]}
@@ -528,17 +528,17 @@ export default function LeftInspector({
             onClick={onToggleSafeZones}
             className={`flex-1 inline-flex items-center justify-between px-2.5 py-1.5 rounded-md border text-xs transition-colors ${
               showSafeZones
-                ? "bg-[#171B22] border-white/[0.14] text-[#F4F6F8]"
-                : "bg-[#171B22]/40 border-white/[0.06] text-[#9AA3B2]"
+                ? "bg-[var(--studio-surface)] border-[var(--studio-border-strong)] text-[var(--studio-text)]"
+                : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)]"
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
-              <Eye className="w-3.5 h-3.5 text-[#EAB308]" />
+              <Eye className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
               Safe-Zone Guides
             </span>
             <span
               className={`text-[10px] font-mono ${
-                showSafeZones ? "text-[#10B981]" : "text-[#9AA3B2]"
+                showSafeZones ? "text-[#10B981]" : "text-[var(--studio-muted)]"
               }`}
             >
               {showSafeZones ? "ON" : "OFF"}
@@ -548,7 +548,7 @@ export default function LeftInspector({
           <select
             value={exportFps}
             onChange={(e) => onExportFpsChange(Number(e.target.value))}
-            className="bg-[#171B22] border border-white/[0.08] rounded-md px-2 py-1.5 text-xs text-[#F4F6F8] focus:outline-none focus:border-[#EAB308]"
+            className="bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2 py-1.5 text-xs text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
             aria-label="Export frame rate"
           >
             <option value={30}>30 fps</option>
@@ -556,7 +556,7 @@ export default function LeftInspector({
           </select>
         </div>
 
-        <label className="flex items-center justify-between text-[11px] text-[#9AA3B2] cursor-pointer select-none">
+        <label className="flex items-center justify-between text-[11px] text-[var(--studio-muted)] cursor-pointer select-none">
           <span>Mute speaker monitoring while exporting</span>
           <input
             type="checkbox"
@@ -571,28 +571,28 @@ export default function LeftInspector({
       {showFontsAndControls && (
         <section className="p-4 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#9AA3B2] flex items-center gap-1.5">
-              <Type className="w-3.5 h-3.5 text-[#EAB308]" />
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
+              <Type className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
               Typography & Style Controls
             </h2>
           </div>
 
           {chromaGuardNotice && (
-            <div className="flex items-start gap-2 rounded-md bg-[#171B22] border border-[#F59E0B]/40 p-2 text-[11px] text-[#F59E0B]">
+            <div className="flex items-start gap-2 rounded-md bg-[var(--studio-surface)] border border-[#F59E0B]/45 p-2 text-[11px] text-[var(--studio-accent-text)]">
               <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>{chromaGuardNotice}</span>
             </div>
           )}
 
           {captionLanguage === "both" && (
-            <div className="grid grid-cols-2 p-0.5 rounded-md bg-[#0B0D10] border border-white/[0.07]">
+            <div className="grid grid-cols-2 p-0.5 rounded-md bg-[var(--studio-input)] border border-[var(--studio-border)]">
               <button
                 type="button"
                 onClick={() => setActiveStyleTab("telugu")}
                 className={`py-1.5 rounded text-xs font-medium transition-colors ${
                   activeStyleTab === "telugu"
-                    ? "bg-[#171B22] text-[#F4F6F8]"
-                    : "text-[#9AA3B2] hover:text-[#F4F6F8]"
+                    ? "bg-[var(--studio-surface)] text-[var(--studio-text)] shadow-sm"
+                    : "text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
                 }`}
               >
                 తెలుగు Line
@@ -602,8 +602,8 @@ export default function LeftInspector({
                 onClick={() => setActiveStyleTab("english")}
                 className={`py-1.5 rounded text-xs font-medium transition-colors ${
                   activeStyleTab === "english"
-                    ? "bg-[#171B22] text-[#F4F6F8]"
-                    : "text-[#9AA3B2] hover:text-[#F4F6F8]"
+                    ? "bg-[var(--studio-surface)] text-[var(--studio-text)] shadow-sm"
+                    : "text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
                 }`}
               >
                 English Line
@@ -649,7 +649,7 @@ export default function LeftInspector({
             />
           )}
 
-          <div className="pt-2 border-t border-white/[0.06]">
+          <div className="pt-2 border-t border-[var(--studio-border)]">
             <ContainerControlBlock
               containerStyle={containerStyle}
               onChange={onContainerStyleChange}
@@ -685,8 +685,8 @@ function StyleControlBlock({
   return (
     <div className="space-y-3.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-[#F4F6F8]">{label}</span>
-        <label className="inline-flex items-center gap-1.5 text-[11px] text-[#9AA3B2] cursor-pointer">
+        <span className="text-xs font-medium text-[var(--studio-text)]">{label}</span>
+        <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--studio-muted)] cursor-pointer">
           <input
             type="checkbox"
             checked={style.enabled}
@@ -699,7 +699,7 @@ function StyleControlBlock({
 
       {/* Font Family Dropdown with Live Font Rendering & Optgroups */}
       <div className="space-y-2">
-        <label className="block text-[11px] text-[#9AA3B2]">
+        <label className="block text-[11px] text-[var(--studio-muted)]">
           Font Family ({fonts.length} curated faces)
         </label>
         <select
@@ -712,7 +712,7 @@ function StyleControlBlock({
             onChange({ fontFamily: e.target.value, fontWeight: supportedWeight });
           }}
           style={{ fontFamily: getFontStack(style.fontFamily, !isEnglish) }}
-          className="w-full bg-[#171B22] border border-white/[0.08] rounded-md px-2.5 py-2 text-xs text-[#F4F6F8] focus:outline-none focus:border-[#EAB308]"
+          className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2.5 py-2 text-xs text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
         >
           {isEnglish
             ? ENGLISH_FONT_GROUPS.map((grp) => (
@@ -752,8 +752,8 @@ function StyleControlBlock({
                     onClick={() => setFontGroupFilter(g)}
                     className={`px-2 py-1 rounded text-[10px] font-medium transition-colors ${
                       fontGroupFilter === g
-                        ? "bg-[#EAB308]/15 text-[#EAB308]"
-                        : "bg-[#171B22] text-[#9AA3B2] hover:text-[#F4F6F8]"
+                        ? "bg-[var(--studio-accent-tint)] text-[var(--studio-accent-text)]"
+                        : "bg-[var(--studio-surface)] text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
                     }`}
                   >
                     {g}
@@ -777,17 +777,17 @@ function StyleControlBlock({
                     }}
                     className={`text-left p-2 rounded-md border transition-colors ${
                       selected
-                        ? "bg-[#171B22] border-[#F59E0B] text-[#F4F6F8]"
-                        : "bg-[#0B0D10]/70 border-white/[0.06] text-[#9AA3B2] hover:border-white/15"
+                        ? "bg-[var(--studio-surface)] border-[#F59E0B] text-[var(--studio-text)]"
+                        : "bg-[var(--studio-input)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)]"
                     }`}
                   >
                     <div
-                      className="text-xs text-[#F4F6F8] truncate"
+                      className="text-xs text-[var(--studio-text)] truncate"
                       style={{ fontFamily: font.fontStack }}
                     >
                       {previewSample}
                     </div>
-                    <div className="text-[10px] text-[#9AA3B2] truncate mt-0.5">
+                    <div className="text-[10px] text-[var(--studio-muted)] truncate mt-0.5">
                       {font.label}
                     </div>
                   </button>
@@ -802,8 +802,8 @@ function StyleControlBlock({
       <div className="grid grid-cols-5 gap-2.5 items-end">
         <div className="col-span-3 space-y-1">
           <div className="flex justify-between text-[11px]">
-            <span className="text-[#9AA3B2]">Size</span>
-            <span className="font-mono text-[#F4F6F8]">{style.fontSize}px</span>
+            <span className="text-[var(--studio-muted)]">Size</span>
+            <span className="font-mono text-[var(--studio-text)]">{style.fontSize}px</span>
           </div>
           <input
             type="range"
@@ -816,11 +816,11 @@ function StyleControlBlock({
         </div>
 
         <div className="col-span-2 space-y-1">
-          <label className="block text-[11px] text-[#9AA3B2]">Weight</label>
+          <label className="block text-[11px] text-[var(--studio-muted)]">Weight</label>
           <select
             value={style.fontWeight}
             onChange={(e) => onChange({ fontWeight: Number(e.target.value) })}
-            className="w-full bg-[#171B22] border border-white/[0.08] rounded-md px-2 py-1 text-xs text-[#F4F6F8]"
+            className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2 py-1 text-xs text-[var(--studio-text)]"
           >
             {activeFontMeta.weights.map((w) => (
               <option key={w} value={w}>
@@ -835,8 +835,8 @@ function StyleControlBlock({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
           <div className="flex justify-between text-[11px]">
-            <span className="text-[#9AA3B2]">Line Height</span>
-            <span className="font-mono text-[#F4F6F8]">
+            <span className="text-[var(--studio-muted)]">Line Height</span>
+            <span className="font-mono text-[var(--studio-text)]">
               {(Number(style.lineHeight) || 1.26).toFixed(2)}
             </span>
           </div>
@@ -853,8 +853,8 @@ function StyleControlBlock({
 
         <div className="space-y-1">
           <div className="flex justify-between text-[11px]">
-            <span className="text-[#9AA3B2]">Vertical Y</span>
-            <span className="font-mono text-[#F4F6F8]">{style.yPct}%</span>
+            <span className="text-[var(--studio-muted)]">Vertical Y</span>
+            <span className="font-mono text-[var(--studio-text)]">{style.yPct}%</span>
           </div>
           <input
             type="range"
@@ -872,8 +872,8 @@ function StyleControlBlock({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1">
           <div className="flex justify-between text-[11px]">
-            <span className="text-[#9AA3B2]">Letter Space</span>
-            <span className="font-mono text-[#F4F6F8]">
+            <span className="text-[var(--studio-muted)]">Letter Space</span>
+            <span className="font-mono text-[var(--studio-text)]">
               {style.letterSpacing ?? 0}px
             </span>
           </div>
@@ -890,8 +890,8 @@ function StyleControlBlock({
 
         <div className="space-y-1">
           <div className="flex justify-between text-[11px]">
-            <span className="text-[#9AA3B2]">Word Space</span>
-            <span className="font-mono text-[#F4F6F8]">
+            <span className="text-[var(--studio-muted)]">Word Space</span>
+            <span className="font-mono text-[var(--studio-text)]">
               {style.wordSpacing ?? 0}px
             </span>
           </div>
@@ -910,11 +910,11 @@ function StyleControlBlock({
       {/* Text Fill Color + Swatches */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="text-[#9AA3B2] flex items-center gap-1">
+          <span className="text-[var(--studio-muted)] flex items-center gap-1">
             <Palette className="w-3 h-3" />
             Text Fill Color
           </span>
-          <span className="font-mono text-[#9AA3B2] uppercase">{style.color}</span>
+          <span className="font-mono text-[var(--studio-muted)] uppercase">{style.color}</span>
         </div>
         <div className="flex items-center gap-1.5 flex-wrap">
           <input
@@ -925,7 +925,7 @@ function StyleControlBlock({
                 onChange({ color: safe })
               )
             }
-            className="w-7 h-6 rounded bg-transparent border border-white/15 cursor-pointer"
+            className="w-7 h-6 rounded bg-transparent border border-[var(--studio-border-strong)] cursor-pointer"
             aria-label={`${label} color`}
           />
           {QUICK_COLOR_SWATCHES.map((hex) => (
@@ -937,7 +937,7 @@ function StyleControlBlock({
               className={`w-5 h-5 rounded border transition-transform ${
                 style.color.toUpperCase() === hex
                   ? "border-[#EAB308] scale-110"
-                  : "border-white/15"
+                  : "border-[var(--studio-border-strong)]"
               }`}
               style={{ backgroundColor: hex }}
             />
@@ -947,9 +947,9 @@ function StyleControlBlock({
 
       {/* Active Highlight Color */}
       <div className="flex items-center justify-between gap-2 text-[11px]">
-        <span className="text-[#9AA3B2]">Active Word Highlight</span>
+        <span className="text-[var(--studio-muted)]">Active Word Highlight</span>
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[#9AA3B2] uppercase">
+          <span className="font-mono text-[var(--studio-muted)] uppercase">
             {style.highlightColor || "#FACC15"}
           </span>
           <input
@@ -960,7 +960,7 @@ function StyleControlBlock({
                 onChange({ highlightColor: safe })
               )
             }
-            className="w-7 h-6 rounded bg-transparent border border-white/15 cursor-pointer"
+            className="w-7 h-6 rounded bg-transparent border border-[var(--studio-border-strong)] cursor-pointer"
             aria-label={`${label} highlight color`}
           />
         </div>
@@ -969,8 +969,8 @@ function StyleControlBlock({
       {/* Stroke Color & Thickness */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="text-[#9AA3B2]">Stroke Thickness</span>
-          <span className="font-mono text-[#F4F6F8]">{style.strokeWidth}px</span>
+          <span className="text-[var(--studio-muted)]">Stroke Thickness</span>
+          <span className="font-mono text-[var(--studio-text)]">{style.strokeWidth}px</span>
         </div>
         <div className="flex items-center gap-2">
           <input
@@ -981,7 +981,7 @@ function StyleControlBlock({
                 onChange({ strokeColor: safe })
               )
             }
-            className="w-7 h-6 rounded bg-transparent border border-white/15 cursor-pointer shrink-0"
+            className="w-7 h-6 rounded bg-transparent border border-[var(--studio-border-strong)] cursor-pointer shrink-0"
             aria-label={`${label} stroke color`}
           />
           <input
@@ -1003,17 +1003,17 @@ function StyleControlBlock({
             <select
               value={style.textTransform || "none"}
               onChange={(e) => onChange({ textTransform: e.target.value })}
-              className="bg-[#171B22] border border-white/[0.08] rounded-md px-2 py-1 text-[11px] text-[#F4F6F8]"
+              className="bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2 py-1 text-[11px] text-[var(--studio-text)]"
             >
               <option value="none">Case: As-is</option>
               <option value="capitalize">Case: Title</option>
               <option value="uppercase">Case: UPPER</option>
             </select>
           ) : (
-            <span className="text-[11px] text-[#9AA3B2]">Drop Shadow</span>
+            <span className="text-[11px] text-[var(--studio-muted)]">Drop Shadow</span>
           )}
 
-          <label className="inline-flex items-center gap-1.5 text-[11px] text-[#9AA3B2] cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--studio-muted)] cursor-pointer">
             <input
               type="checkbox"
               checked={Boolean(style.shadow)}
@@ -1028,8 +1028,8 @@ function StyleControlBlock({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <div className="flex justify-between text-[10px]">
-                <span className="text-[#9AA3B2]">Shadow Depth</span>
-                <span className="font-mono text-[#F4F6F8]">
+                <span className="text-[var(--studio-muted)]">Shadow Depth</span>
+                <span className="font-mono text-[var(--studio-text)]">
                   {style.shadowDepth ?? 4}px
                 </span>
               </div>
@@ -1046,8 +1046,8 @@ function StyleControlBlock({
 
             <div className="space-y-1">
               <div className="flex justify-between text-[10px]">
-                <span className="text-[#9AA3B2]">Shadow Blur</span>
-                <span className="font-mono text-[#F4F6F8]">
+                <span className="text-[var(--studio-muted)]">Shadow Blur</span>
+                <span className="font-mono text-[var(--studio-text)]">
                   {style.shadowBlur ?? 4}px
                 </span>
               </div>
@@ -1074,8 +1074,8 @@ function ContainerControlBlock({ containerStyle, onChange, onGuardColor }) {
   return (
     <div className="space-y-3 pt-1">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-[#F4F6F8] flex items-center gap-1.5">
-          <Box className="w-3.5 h-3.5 text-[#EAB308]" />
+        <span className="text-xs font-medium text-[var(--studio-text)] flex items-center gap-1.5">
+          <Box className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
           Backing Container
         </span>
       </div>
@@ -1083,7 +1083,7 @@ function ContainerControlBlock({ containerStyle, onChange, onGuardColor }) {
       <select
         value={containerStyle.mode || "none"}
         onChange={(e) => onChange({ mode: e.target.value })}
-        className="w-full bg-[#171B22] border border-white/[0.08] rounded-md px-2.5 py-1.5 text-xs text-[#F4F6F8] focus:outline-none focus:border-[#EAB308]"
+        className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
         aria-label="Backing Container Mode"
       >
         {CONTAINER_MODES.map((m) => (
@@ -1097,8 +1097,8 @@ function ContainerControlBlock({ containerStyle, onChange, onGuardColor }) {
         <>
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="text-[#9AA3B2]">Box Color</span>
-              <span className="font-mono text-[#9AA3B2] uppercase">
+              <span className="text-[var(--studio-muted)]">Box Color</span>
+              <span className="font-mono text-[var(--studio-muted)] uppercase">
                 {containerStyle.bgColor || "#111318"}
               </span>
             </div>
@@ -1111,7 +1111,7 @@ function ContainerControlBlock({ containerStyle, onChange, onGuardColor }) {
                     onChange({ bgColor: safe })
                   )
                 }
-                className="w-7 h-6 rounded bg-transparent border border-white/15 cursor-pointer"
+                className="w-7 h-6 rounded bg-transparent border border-[var(--studio-border-strong)] cursor-pointer"
                 aria-label="Backing box color"
               />
               {CONTAINER_COLOR_SWATCHES.map((hex) => (
@@ -1123,7 +1123,7 @@ function ContainerControlBlock({ containerStyle, onChange, onGuardColor }) {
                   className={`w-5 h-5 rounded border transition-transform ${
                     (containerStyle.bgColor || "").toUpperCase() === hex
                       ? "border-[#EAB308] scale-110"
-                      : "border-white/15"
+                      : "border-[var(--studio-border-strong)]"
                   }`}
                   style={{ backgroundColor: hex }}
                 />
@@ -1134,8 +1134,8 @@ function ContainerControlBlock({ containerStyle, onChange, onGuardColor }) {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <div className="flex justify-between text-[11px]">
-                <span className="text-[#9AA3B2]">Corner Radius</span>
-                <span className="font-mono text-[#F4F6F8]">
+                <span className="text-[var(--studio-muted)]">Corner Radius</span>
+                <span className="font-mono text-[var(--studio-text)]">
                   {containerStyle.radius ?? 18}px
                 </span>
               </div>
@@ -1152,8 +1152,8 @@ function ContainerControlBlock({ containerStyle, onChange, onGuardColor }) {
 
             <div className="space-y-1">
               <div className="flex justify-between text-[11px]">
-                <span className="text-[#9AA3B2]">Opacity</span>
-                <span className="font-mono text-[#F4F6F8]">
+                <span className="text-[var(--studio-muted)]">Opacity</span>
+                <span className="font-mono text-[var(--studio-text)]">
                   {Math.round((containerStyle.bgOpacity ?? 0.96) * 100)}%
                 </span>
               </div>
@@ -1170,7 +1170,7 @@ function ContainerControlBlock({ containerStyle, onChange, onGuardColor }) {
           </div>
 
           <div className="flex items-center justify-between gap-2 text-[11px]">
-            <label className="inline-flex items-center gap-1.5 text-[#9AA3B2] cursor-pointer">
+            <label className="inline-flex items-center gap-1.5 text-[var(--studio-muted)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={
@@ -1191,14 +1191,14 @@ function ContainerControlBlock({ containerStyle, onChange, onGuardColor }) {
                   onChange({ accentColor: safe })
                 )
               }
-              className="w-7 h-6 rounded bg-transparent border border-white/15 cursor-pointer"
+              className="w-7 h-6 rounded bg-transparent border border-[var(--studio-border-strong)] cursor-pointer"
               aria-label="Container accent color"
             />
           </div>
         </>
       )}
 
-      <label className="flex items-center justify-between text-[11px] text-[#9AA3B2] cursor-pointer select-none">
+      <label className="flex items-center justify-between text-[11px] text-[var(--studio-muted)] cursor-pointer select-none">
         <span>Gold quote divider rule</span>
         <input
           type="checkbox"
