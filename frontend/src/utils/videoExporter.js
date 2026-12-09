@@ -172,11 +172,12 @@ export async function exportGreenScreenVideo({
     throw new Error("Cannot export without a valid audio duration.");
   }
 
-  // Ensure Google Fonts for the selected caption language are loaded before starting capture
+  // Ensure Google Fonts (primary & preset secondary) are loaded before starting capture
   await ensureFontsLoaded(
     renderSettings.teluguStyle,
     renderSettings.englishStyle,
-    renderSettings.captionLanguage
+    renderSettings.captionLanguage,
+    renderSettings.fx
   );
 
   const graph = getOrCreateAudioGraph(audioElement);
@@ -205,6 +206,8 @@ export async function exportGreenScreenVideo({
       height: canvasElement.height,
       captions,
       currentTime: t,
+      isPlaying: false,
+      isExporting: true,
     });
   };
 

@@ -1,20 +1,24 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Box,
   Eye,
   Film,
-  Flame,
   Languages,
   Layers,
   Loader2,
   Palette,
   RefreshCw,
+  Search,
   ShieldAlert,
+  Sparkles,
   Type,
   Upload,
+  Wand2,
+  X,
 } from "lucide-react";
 import {
+  ANIMATION_MODES,
   ASPECT_RATIOS,
   CHROMA_MODES,
   CONTAINER_COLOR_SWATCHES,
@@ -23,11 +27,13 @@ import {
   getFontMeta,
   getFontStack,
   isChromaRiskColor,
+  LAYOUT_MODES,
+  ORDERED_PRESETS,
+  PRESET_CATEGORIES,
   QUICK_COLOR_SWATCHES,
   sanitizeChromaSafeColor,
   TELUGU_FONTS,
-  TEMPLATE_PRESETS,
-  TRENDING_PRESETS,
+  UNDERLINE_STYLES,
 } from "../constants/studioPresets";
 import { formatTimecode } from "../utils/timeFormat";
 
@@ -39,9 +45,19 @@ const CAPTION_SCRIPT_OPTIONS = [
 
 const INSPECTOR_CATEGORIES = [
   { id: "all", label: "All" },
-  { id: "trending", label: "Trending" },
-  { id: "templates", label: "Templates" },
+  { id: "presets", label: "Presets" },
+  { id: "animation", label: "Motion" },
   { id: "fonts", label: "Fonts" },
+];
+
+const WORD_HIGHLIGHT_OPTIONS = [
+  { id: "color", label: "Color Highlight" },
+  { id: "active-box", label: "Active Box" },
+  { id: "chip", label: "Word Chips" },
+  { id: "paper-tag", label: "Paper Tags" },
+  { id: "spotlight", label: "Spotlight Glow" },
+  { id: "karaoke-fill", label: "Karaoke Sweep" },
+  { id: "underline", label: "Active Underline" },
 ];
 
 const ENGLISH_FONT_GROUPS = [
@@ -70,6 +86,8 @@ export default function LeftInspector({
   onUseOfflineFallback,
   selectedPresetId,
   onApplyPreset,
+  animationId,
+  onAnimationChange,
   chromaId,
   onChromaChange,
   aspectRatioId,
@@ -86,10 +104,14 @@ export default function LeftInspector({
   onEnglishStyleChange,
   containerStyle,
   onContainerStyleChange,
+  fxStyle,
+  onFxStyleChange,
 }) {
   const fileInputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [activeCategory, setActiveCategory] = useState("all");
+  const [presetCategory, setPresetCategory] = useState("all");
+  const [presetQuery, setPresetQuery] = useState("");
   const [activeStyleTab, setActiveStyleTab] = useState("telugu");
   const [chromaGuardNotice, setChromaGuardNotice] = useState("");
 
@@ -111,7 +133,7 @@ export default function LeftInspector({
   const guardColorInput = (hex, fallback, applyFn) => {
     if (isChromaRiskColor(hex)) {
       setChromaGuardNotice(
-        "Pure chroma green (#00FF00) / blue (#0000FF) blocked to prevent keying holes."
+        "Pure chroma green / bright mint & chroma blue blocked to prevent keying holes."
       );
       applyFn(fallback);
       return;
@@ -120,11 +142,32 @@ export default function LeftInspector({
     applyFn(sanitizeChromaSafeColor(hex, fallback));
   };
 
+  const filteredPresets = useMemo(() => {
+    const q = presetQuery.trim().toLowerCase();
+    return ORDERED_PRESETS.filter((preset) => {
+      if (presetCategory !== "all" && preset.category !== presetCategory) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        preset.name.toLowerCase().includes(q) ||
+        (preset.tagline || "").toLowerCase().includes(q) ||
+        (preset.badge || "").toLowerCase().includes(q)
+      );
+    });
+  }, [presetCategory, presetQuery]);
+
+  const activeAnimMeta = useMemo(
+    () => ANIMATION_MODES.find((a) => a.id === animationId) || ANIMATION_MODES[0],
+    [animationId]
+  );
+
   const geminiEnabled = Boolean(backendHealth?.gemini_enabled);
   const groqEnabled = Boolean(backendHealth?.groq_enabled);
 
-  const showTrending = activeCategory === "all" || activeCategory === "trending";
-  const showTemplates = activeCategory === "all" || activeCategory === "templates";
+  const showPresets = activeCategory === "all" || activeCategory === "presets";
+  const showMotionSection =
+    activeCategory === "all" || activeCategory === "presets" || activeCategory === "animation";
   const showFontsAndControls = activeCategory === "all" || activeCategory === "fonts";
 
   return (
@@ -347,7 +390,7 @@ export default function LeftInspector({
         </label>
       </section>
 
-      {/* 3. Studio Category Tabs + Trending + 10 Templates */}
+      {/* 3. Studio Category Tabs + Searchable Presets & Motion Animations */}
       <section className="p-4 space-y-4">
         <div
           className="grid grid-cols-4 p-0.5 rounded-md bg-[var(--studio-input)] border border-[var(--studio-border)]"
@@ -375,95 +418,168 @@ export default function LeftInspector({
           })}
         </div>
 
-        {showTrending && (
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
-                <Flame className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
-                Trending
-              </h2>
-              <span className="text-[10px] text-[var(--studio-muted)]">
-                {Object.keys(TRENDING_PRESETS).length} styles
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {Object.values(TRENDING_PRESETS).map((preset) => {
-                const active = selectedPresetId === preset.id;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => onApplyPreset(preset.id)}
-                    className={`text-left p-2.5 rounded-md border transition-colors ${
-                      active
-                        ? "bg-[var(--studio-surface)] border-[#F59E0B] text-[var(--studio-text)]"
-                        : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)] hover:text-[var(--studio-text)]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-[11px] font-semibold truncate text-[var(--studio-text)]">
-                        {preset.name}
-                      </span>
-                      {preset.badge && (
-                        <span
-                          className={`text-[9px] font-mono shrink-0 ${
-                            active ? "text-[var(--studio-accent-text)]" : "text-[var(--studio-muted)]"
-                          }`}
-                        >
-                          {preset.badge}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[10px] text-[var(--studio-muted)] mt-1 line-clamp-1 leading-tight">
-                      {preset.tagline}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {showTemplates && (
+        {showPresets && (
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
-                Studio Templates
+                Presets & Styles
               </h2>
               <span className="text-[10px] text-[var(--studio-muted)]">
-                {Object.keys(TEMPLATE_PRESETS).length} presets
+                {filteredPresets.length} styles
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-1.5 max-h-[292px] overflow-y-auto pr-1">
-              {Object.values(TEMPLATE_PRESETS).map((preset) => {
-                const active = selectedPresetId === preset.id;
+
+            {/* Search Input */}
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[var(--studio-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={presetQuery}
+                onChange={(e) => setPresetQuery(e.target.value)}
+                placeholder="Search styles (MrBeast, Karaoke, Stairs...)"
+                aria-label="Search caption presets"
+                className="w-full bg-[var(--studio-input)] border border-[var(--studio-border)] focus:border-[#EAB308] rounded-md pl-8 pr-7 py-1.5 text-xs text-[var(--studio-text)] placeholder:text-[var(--studio-muted)]/70 focus:outline-none"
+              />
+              {presetQuery && (
+                <button
+                  type="button"
+                  onClick={() => setPresetQuery("")}
+                  aria-label="Clear preset search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap gap-1">
+              {PRESET_CATEGORIES.map((cat) => {
+                const active = presetCategory === cat.id;
                 return (
                   <button
-                    key={preset.id}
+                    key={cat.id}
                     type="button"
-                    onClick={() => onApplyPreset(preset.id)}
-                    className={`text-left p-2.5 rounded-md border transition-colors ${
+                    onClick={() => setPresetCategory(cat.id)}
+                    className={`px-2 py-1 rounded text-[10px] font-medium border transition-colors ${
                       active
-                        ? "bg-[var(--studio-surface)] border-[#F59E0B] text-[var(--studio-text)]"
-                        : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)] hover:text-[var(--studio-text)]"
+                        ? "bg-[var(--studio-accent-tint)] border-[#EAB308]/70 text-[var(--studio-accent-text)]"
+                        : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-[11px] font-semibold truncate text-[var(--studio-text)]">
-                        {preset.name}
-                      </span>
-                      {active && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B] shrink-0" />
-                      )}
-                    </div>
-                    <p className="text-[10px] text-[var(--studio-muted)] mt-1 line-clamp-1 leading-tight">
-                      {preset.tagline}
-                    </p>
+                    {cat.label}
                   </button>
                 );
               })}
             </div>
+
+            {/* Preset Grid */}
+            {filteredPresets.length === 0 ? (
+              <p className="text-[11px] text-[var(--studio-muted)] py-3 text-center">
+                No presets match "{presetQuery}".
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 gap-1.5 max-h-[304px] overflow-y-auto pr-1">
+                {filteredPresets.map((preset) => {
+                  const active = selectedPresetId === preset.id;
+                  const swatchColor = sanitizeChromaSafeColor(
+                    preset.teluguStyle?.highlightColor || preset.teluguStyle?.color || "#FACC15",
+                    "#FACC15"
+                  );
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => onApplyPreset(preset.id)}
+                      className={`text-left p-2 rounded-md border transition-colors ${
+                        active
+                          ? "bg-[var(--studio-surface)] border-[#F59E0B] text-[var(--studio-text)]"
+                          : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)] hover:text-[var(--studio-text)]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0 border border-black/30"
+                            style={{ backgroundColor: swatchColor }}
+                          />
+                          <span className="text-[11px] font-semibold truncate text-[var(--studio-text)]">
+                            {preset.name}
+                          </span>
+                        </span>
+                        {preset.badge && (
+                          <span
+                            className={`text-[9px] font-mono shrink-0 ${
+                              active ? "text-[var(--studio-accent-text)]" : "text-[var(--studio-muted)]"
+                            }`}
+                          >
+                            {preset.badge}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[10px] text-[var(--studio-muted)] mt-0.5 line-clamp-1 leading-tight">
+                        {preset.tagline}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {showMotionSection && (
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
+                Motion Animation
+              </h2>
+              <span className="text-[10px] font-mono text-[var(--studio-accent-text)]">
+                {activeAnimMeta.label}
+              </span>
+            </div>
+
+            <select
+              value={animationId}
+              onChange={(e) => onAnimationChange(e.target.value)}
+              aria-label="Caption Animation Mode"
+              className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
+            >
+              {ANIMATION_MODES.map((anim) => (
+                <option key={anim.id} value={anim.id}>
+                  {anim.label} — {anim.description}
+                </option>
+              ))}
+            </select>
+
+            {activeCategory === "animation" && (
+              <div className="grid grid-cols-2 gap-1.5 pt-1">
+                {ANIMATION_MODES.map((anim) => {
+                  const selected = animationId === anim.id;
+                  return (
+                    <button
+                      key={anim.id}
+                      type="button"
+                      onClick={() => onAnimationChange(anim.id)}
+                      className={`text-left p-2 rounded-md border transition-colors ${
+                        selected
+                          ? "bg-[var(--studio-surface)] border-[#F59E0B] text-[var(--studio-text)]"
+                          : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)]"
+                      }`}
+                    >
+                      <div className="text-[11px] font-semibold text-[var(--studio-text)] truncate">
+                        {anim.label}
+                      </div>
+                      <div className="text-[10px] text-[var(--studio-muted)] line-clamp-1 mt-0.5">
+                        {anim.description}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </section>
@@ -648,6 +764,14 @@ export default function LeftInspector({
               isEnglish={true}
             />
           )}
+
+          <div className="pt-2 border-t border-[var(--studio-border)]">
+            <EffectsControlBlock
+              fxStyle={fxStyle}
+              onChange={onFxStyleChange}
+              onGuardColor={guardColorInput}
+            />
+          </div>
 
           <div className="pt-2 border-t border-[var(--studio-border)]">
             <ContainerControlBlock
@@ -1207,6 +1331,121 @@ function ContainerControlBlock({ containerStyle, onChange, onGuardColor }) {
           className="accent-[#EAB308]"
         />
       </label>
+    </div>
+  );
+}
+
+function EffectsControlBlock({ fxStyle = {}, onChange, onGuardColor }) {
+  return (
+    <div className="space-y-3 pt-1">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium text-[var(--studio-text)] flex items-center gap-1.5">
+          <Wand2 className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
+          Layout, 3D & Highlights
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-1">
+          <label className="block text-[10px] text-[var(--studio-muted)]">Layout Lockup</label>
+          <select
+            value={fxStyle.layoutMode || "standard"}
+            onChange={(e) => onChange({ layoutMode: e.target.value })}
+            className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2 py-1.5 text-[11px] text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
+          >
+            {LAYOUT_MODES.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1">
+          <label className="block text-[10px] text-[var(--studio-muted)]">Word Style</label>
+          <select
+            value={fxStyle.wordHighlightMode || "color"}
+            onChange={(e) => onChange({ wordHighlightMode: e.target.value })}
+            className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2 py-1.5 text-[11px] text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
+          >
+            {WORD_HIGHLIGHT_OPTIONS.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <div className="space-y-1">
+          <label className="block text-[10px] text-[var(--studio-muted)]">Underline Decor</label>
+          <select
+            value={fxStyle.underlineStyle || "none"}
+            onChange={(e) => onChange({ underlineStyle: e.target.value })}
+            className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2 py-1.5 text-[11px] text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
+          >
+            {UNDERLINE_STYLES.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1">
+          <div className="flex justify-between text-[10px]">
+            <span className="text-[var(--studio-muted)]">3D Extrude</span>
+            <span className="font-mono text-[var(--studio-text)]">
+              {fxStyle.extrudeDepth || 0}px
+            </span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={12}
+            step={1}
+            value={fxStyle.extrudeDepth || 0}
+            onChange={(e) => onChange({ extrudeDepth: Number(e.target.value) })}
+            className="w-full studio-slider mt-1"
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 text-[11px]">
+        <label className="inline-flex items-center gap-1.5 text-[var(--studio-muted)] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={Boolean(fxStyle.italic)}
+            onChange={(e) => onChange({ italic: e.target.checked })}
+            className="accent-[#EAB308]"
+          />
+          Italic slant
+        </label>
+
+        <label className="inline-flex items-center gap-1.5 text-[var(--studio-muted)] cursor-pointer">
+          <input
+            type="checkbox"
+            checked={Boolean(fxStyle.hollowFill)}
+            onChange={(e) => onChange({ hollowFill: e.target.checked })}
+            className="accent-[#EAB308]"
+          />
+          Hollow outline
+        </label>
+
+        <input
+          type="color"
+          value={fxStyle.underlineColor || "#F59E0B"}
+          onChange={(e) =>
+            onGuardColor(e.target.value, "#F59E0B", (safe) =>
+              onChange({ underlineColor: safe })
+            )
+          }
+          title="Decor & Glow Accent Color"
+          className="w-7 h-6 rounded bg-transparent border border-[var(--studio-border-strong)] cursor-pointer"
+          aria-label="Decor accent color"
+        />
+      </div>
     </div>
   );
 }

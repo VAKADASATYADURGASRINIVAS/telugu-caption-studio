@@ -95,6 +95,7 @@ export default function App() {
     clampCaptionsToDuration(DEMO_CAPTIONS, DEMO_DURATION)
   );
   const [selectedPresetId, setSelectedPresetId] = useState("clean-editorial");
+  const [animationId, setAnimationId] = useState("none");
   const [chromaId, setChromaId] = useState("green");
   const [aspectRatioId, setAspectRatioId] = useState("9:16");
   const [showSafeZones, setShowSafeZones] = useState(true);
@@ -109,6 +110,9 @@ export default function App() {
   );
   const [containerStyle, setContainerStyle] = useState(
     () => ({ ...TEMPLATE_PRESETS["clean-editorial"].containerStyle })
+  );
+  const [fxStyle, setFxStyle] = useState(
+    () => ({ ...(TEMPLATE_PRESETS["clean-editorial"].fx || {}) })
   );
 
   // Video export state
@@ -193,9 +197,13 @@ export default function App() {
         captionLanguage,
         englishMode,
         highlightActiveWord,
+        animationId,
+        fx: fxStyle,
         teluguStyle,
         englishStyle,
         containerStyle,
+        isPlaying,
+        isExporting,
       });
     },
     [
@@ -207,22 +215,26 @@ export default function App() {
       captionLanguage,
       englishMode,
       highlightActiveWord,
+      animationId,
+      fxStyle,
       teluguStyle,
       englishStyle,
       containerStyle,
+      isPlaying,
+      isExporting,
     ]
   );
 
   useEffect(() => {
     let active = true;
     drawCurrentPreviewFrame();
-    ensureFontsLoaded(teluguStyle, englishStyle, captionLanguage).then(() => {
+    ensureFontsLoaded(teluguStyle, englishStyle, captionLanguage, fxStyle).then(() => {
       if (active) drawCurrentPreviewFrame();
     });
     return () => {
       active = false;
     };
-  }, [drawCurrentPreviewFrame, teluguStyle, englishStyle, captionLanguage]);
+  }, [drawCurrentPreviewFrame, teluguStyle, englishStyle, captionLanguage, fxStyle]);
 
   // Smooth requestAnimationFrame time sync while playing preview
   useEffect(() => {
@@ -445,6 +457,8 @@ export default function App() {
     setTeluguStyle({ ...preset.teluguStyle });
     setEnglishStyle({ ...preset.englishStyle });
     setContainerStyle({ ...preset.containerStyle });
+    setFxStyle({ ...(preset.fx || {}) });
+    setAnimationId(preset.animationId || "none");
     if (preset.forceHighlight) {
       setHighlightActiveWord(true);
     }
@@ -613,6 +627,8 @@ export default function App() {
           captionLanguage,
           englishMode,
           highlightActiveWord,
+          animationId,
+          fx: fxStyle,
           teluguStyle,
           englishStyle,
           containerStyle,
@@ -711,6 +727,8 @@ export default function App() {
           }}
           selectedPresetId={selectedPresetId}
           onApplyPreset={handleApplyPreset}
+          animationId={animationId}
+          onAnimationChange={setAnimationId}
           chromaId={chromaId}
           onChromaChange={setChromaId}
           aspectRatioId={aspectRatioId}
@@ -732,6 +750,10 @@ export default function App() {
           containerStyle={containerStyle}
           onContainerStyleChange={(patch) =>
             setContainerStyle((prev) => ({ ...prev, ...patch }))
+          }
+          fxStyle={fxStyle}
+          onFxStyleChange={(patch) =>
+            setFxStyle((prev) => ({ ...prev, ...patch }))
           }
         />
 
