@@ -1,0 +1,29 @@
+# Environment & secrets
+.env
+.env.*
+*.env
+!.env.example
+backend/.env
+frontend/.env
+
+# Backend Python artifacts
+backend/.venv/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+backend/temp_uploads/*
+!backend/temp_uploads/.gitkeep
+
+# Frontend build & dependencies
+frontend/node_modules/
+node_modules/
+frontend/dist/
+dist/
+.vercel/
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,67 @@
+export const DEMO_DURATION = 12.0;
+
+export const DEMO_CAPTIONS = [
+  {
+    id: 1,
+    start: 0.0,
+    end: 2.9,
+    telugu: "నమస్కారం, వాణిస్క్రీన్ స్టూడియోకు స్వాగతం.",
+    english: "Namaskaaram, VaniScreen Studio-ku svaagatam.",
+    english_phonetic: "Namaskaaram, VaniScreen Studio-ku svaagatam.",
+    english_meaning: "Hello, welcome to VaniScreen Studio.",
+    words: [
+      { word: "నమస్కారం,", english: "Namaskaaram,", start: 0.0, end: 0.72 },
+      { word: "వాణిస్క్రీన్", english: "VaniScreen", start: 0.76, end: 1.45 },
+      { word: "స్టూడియోకు", english: "Studio-ku", start: 1.48, end: 2.15 },
+      { word: "స్వాగతం.", english: "svaagatam.", start: 2.18, end: 2.9 },
+    ],
+  },
+  {
+    id: 2,
+    start: 3.0,
+    end: 6.1,
+    telugu: "మీ తెలుగు ఆడియోకు ఖచ్చితమైన క్యాప్షన్లు.",
+    english: "Mee Telugu audio-ku khachitamaina captionlu.",
+    english_phonetic: "Mee Telugu audio-ku khachitamaina captionlu.",
+    english_meaning: "Accurate captions synced to your Telugu audio.",
+    words: [
+      { word: "మీ", english: "Mee", start: 3.0, end: 3.45 },
+      { word: "తెలుగు", english: "Telugu", start: 3.48, end: 4.05 },
+      { word: "ఆడియోకు", english: "audio-ku", start: 4.08, end: 4.75 },
+      { word: "ఖచ్చితమైన", english: "khachitamaina", start: 4.78, end: 5.45 },
+      { word: "క్యాప్షన్లు.", english: "captionlu.", start: 5.48, end: 6.1 },
+    ],
+  },
+  {
+    id: 3,
+    start: 6.2,
+    end: 9.1,
+    telugu: "గ్రీన్ స్క్రీన్ వీడియో సులభంగా ఎడిట్ చేయండి.",
+    english: "Green screen video sulabhangaa edit cheyandi.",
+    english_phonetic: "Green screen video sulabhangaa edit cheyandi.",
+    english_meaning: "Easily blend this green-screen video into edits.",
+    words: [
+      { word: "గ్రీన్", english: "Green", start: 6.2, end: 6.62 },
+      { word: "స్క్రీన్", english: "screen", start: 6.65, end: 7.12 },
+      { word: "వీడియో", english: "video", start: 7.15, end: 7.62 },
+      { word: "సులభంగా", english: "sulabhangaa", start: 7.65, end: 8.2 },
+      { word: "ఎడిట్", english: "edit", start: 8.22, end: 8.62 },
+      { word: "చేయండి.", english: "cheyandi.", start: 8.65, end: 9.1 },
+    ],
+  },
+  {
+    id: 4,
+    start: 9.2,
+    end: 12.0,
+    telugu: "అద్భుతమైన తెలుగు కంటెంట్ సృష్టించండి!",
+    english: "Adbhutamaina Telugu content srushtinchandi!",
+    english_phonetic: "Adbhutamaina Telugu content srushtinchandi!",
+    english_meaning: "Create wonderful Telugu content!",
+    words: [
+      { word: "అద్భుతమైన", english: "Adbhutamaina", start: 9.2, end: 9.95 },
+      { word: "తెలుగు", english: "Telugu", start: 9.98, end: 10.55 },
+      { word: "కంటెంట్", english: "content", start: 10.58, end: 11.2 },
+      { word: "సృష్టించండి!", english: "srushtinchandi!", start: 11.24, end: 12.0 },
+    ],
+  },
+];
