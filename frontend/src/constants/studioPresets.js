@@ -600,6 +600,12 @@ export const ANIMATION_MODES = [
   { id: "by-word", label: "By Word", description: "Progressive word-by-word karaoke sync" },
 ];
 
+export const TEXT_ALIGN_OPTIONS = [
+  { id: "left", label: "Left" },
+  { id: "center", label: "Center" },
+  { id: "right", label: "Right" },
+];
+
 export const PRESET_CATEGORIES = [
   { id: "all", label: "All" },
   { id: "creator-viral", label: "Creator & Viral" },
@@ -661,6 +667,7 @@ function makePreset({
       layoutMode: "standard",
       extrudeDepth: 0,
       extrudeColor: "#090B0E",
+      shadowColor: "#000000",
       glowColor: "",
       glowBlur: 0,
       hollowFill: false,
@@ -670,6 +677,19 @@ function makePreset({
       wordHighlightMode: "color",
       highlightBgColor: "#F59E0B",
       highlightTextColor: "#111827",
+      highlightWord: fx.highlightWord !== undefined ? Boolean(fx.highlightWord) : true,
+      highlightAccentLine:
+        fx.highlightAccentLine !== undefined
+          ? Boolean(fx.highlightAccentLine)
+          : Boolean(
+              (fx.underlineStyle && fx.underlineStyle !== "none") ||
+                containerStyle.accentBar ||
+                containerStyle.dividerEnabled
+            ),
+      highlightPillBg:
+        fx.highlightPillBg !== undefined
+          ? Boolean(fx.highlightPillBg)
+          : ["active-box", "chip", "paper-tag"].includes(fx.wordHighlightMode),
       chipBgColor: "#111318",
       chipTextColor: "#FFFFFF",
       italic: false,
@@ -704,7 +724,9 @@ function makePreset({
       highlightColor: "#FACC15",
       strokeColor: "#0B0D10",
       strokeWidth: 8,
+      xOffsetPct: 0,
       yPct: 72,
+      textAlign: "center",
       shadow: true,
       shadowDepth: 4,
       shadowBlur: 4,
@@ -722,7 +744,9 @@ function makePreset({
       highlightColor: "#FFFFFF",
       strokeColor: "#0B0D10",
       strokeWidth: 6,
+      xOffsetPct: 0,
       yPct: 81,
+      textAlign: "center",
       textTransform: "none",
       shadow: true,
       shadowDepth: 3,
@@ -1044,7 +1068,7 @@ export const LIBRARY_PRESETS = {
       fontSize: 58,
       fontWeight: 400,
       color: "#FFFFFF",
-      highlightColor: "#FEF08A",
+      highlightColor: "#F59E0B",
       strokeWidth: 11,
       yPct: 71,
     },
@@ -1053,7 +1077,7 @@ export const LIBRARY_PRESETS = {
       fontSize: 38,
       fontWeight: 800,
       color: "#FFFFFF",
-      highlightColor: "#FEF08A",
+      highlightColor: "#F59E0B",
       strokeWidth: 9,
       yPct: 79,
     },
@@ -1079,7 +1103,7 @@ export const LIBRARY_PRESETS = {
       fontSize: 52,
       fontWeight: 800,
       color: "#111827",
-      highlightColor: "#111827",
+      highlightColor: "#FACC15",
       strokeWidth: 0,
       yPct: 71,
       shadow: true,
@@ -1091,7 +1115,7 @@ export const LIBRARY_PRESETS = {
       fontSize: 36,
       fontWeight: 700,
       color: "#111827",
-      highlightColor: "#111827",
+      highlightColor: "#FACC15",
       strokeWidth: 0,
       yPct: 80,
       shadow: true,
@@ -1496,7 +1520,7 @@ export const LIBRARY_PRESETS = {
   "active-box": makePreset({
     id: "active-box",
     name: "Active Box",
-    tagline: "Warm crimson #DC2626 highlight pill jumps strictly to the spoken word.",
+    tagline: "Vibrant highlight pill jumps strictly to the active spoken word.",
     badge: "Box Sync",
     category: "badges-highlights",
     animationId: "by-word",
@@ -1511,7 +1535,7 @@ export const LIBRARY_PRESETS = {
       fontSize: 58,
       fontWeight: 800,
       color: "#FFFFFF",
-      highlightColor: "#FFFFFF",
+      highlightColor: "#DC2626",
       strokeWidth: 10,
       yPct: 72,
     },
@@ -1520,7 +1544,7 @@ export const LIBRARY_PRESETS = {
       fontSize: 38,
       fontWeight: 800,
       color: "#FFFFFF",
-      highlightColor: "#FFFFFF",
+      highlightColor: "#DC2626",
       strokeWidth: 8,
       yPct: 80,
       textTransform: "uppercase",
@@ -2049,7 +2073,7 @@ export const LIBRARY_PRESETS = {
   chip: makePreset({
     id: "chip",
     name: "Chip",
-    tagline: "Discrete dark charcoal word chips flipping active spoken words to gold.",
+    tagline: "Discrete dark charcoal word chips flipping active spoken words.",
     badge: "Chips",
     category: "badges-highlights",
     animationId: "by-word",
@@ -2066,7 +2090,7 @@ export const LIBRARY_PRESETS = {
       fontSize: 52,
       fontWeight: 700,
       color: "#FFFFFF",
-      highlightColor: "#111827",
+      highlightColor: "#FACC15",
       strokeWidth: 0,
       yPct: 71,
       shadow: false,
@@ -2076,7 +2100,7 @@ export const LIBRARY_PRESETS = {
       fontSize: 34,
       fontWeight: 700,
       color: "#FFFFFF",
-      highlightColor: "#111827",
+      highlightColor: "#FACC15",
       strokeWidth: 0,
       yPct: 80,
       shadow: false,
@@ -2271,7 +2295,7 @@ export const LIBRARY_PRESETS = {
       fontSize: 52,
       fontWeight: 400,
       color: "#111827",
-      highlightColor: "#DC2626",
+      highlightColor: "#111318",
       strokeWidth: 0,
       yPct: 72,
       shadow: false,
@@ -2281,7 +2305,7 @@ export const LIBRARY_PRESETS = {
       fontSize: 34,
       fontWeight: 700,
       color: "#111827",
-      highlightColor: "#DC2626",
+      highlightColor: "#111318",
       strokeWidth: 0,
       yPct: 80,
       shadow: false,
@@ -2686,11 +2710,33 @@ export const QUICK_COLOR_SWATCHES = [
   "#FFFBEB",
   "#FEF08A",
   "#FACC15",
-  "#FBBF24",
   "#F59E0B",
   "#FB923C",
   "#EF4444",
-  "#DC2626",
+  "#EC4899",
+  "#C084FC",
+  "#06B6D4",
+  "#111827",
+];
+
+export const HIGHLIGHT_COLOR_SWATCHES = [
+  { hex: "#FFFFFF", label: "White" },
+  { hex: "#FACC15", label: "Gold" },
+  { hex: "#F59E0B", label: "Amber" },
+  { hex: "#EF4444", label: "Crimson" },
+  { hex: "#FB923C", label: "Coral" },
+  { hex: "#EC4899", label: "Magenta" },
+  { hex: "#C084FC", label: "Violet" },
+  { hex: "#06B6D4", label: "Cyan-Teal" },
+  { hex: "#111318", label: "Dark Charcoal" },
+];
+
+export const SHADOW_COLOR_SWATCHES = [
+  "#000000",
+  "#090B0E",
+  "#1C0A00",
+  "#450A0A",
+  "#1E1B4B",
   "#111827",
 ];
 

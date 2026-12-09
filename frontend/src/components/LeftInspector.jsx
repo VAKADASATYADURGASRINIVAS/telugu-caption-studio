@@ -1,41 +1,28 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
-  Box,
   Eye,
   Film,
   Languages,
   Layers,
   Loader2,
-  Palette,
   RefreshCw,
   Search,
-  ShieldAlert,
   Sparkles,
   Type,
   Upload,
-  Wand2,
   X,
 } from "lucide-react";
 import {
   ANIMATION_MODES,
   ASPECT_RATIOS,
   CHROMA_MODES,
-  CONTAINER_COLOR_SWATCHES,
-  CONTAINER_MODES,
-  ENGLISH_FONTS,
-  getFontMeta,
-  getFontStack,
-  isChromaRiskColor,
-  LAYOUT_MODES,
   ORDERED_PRESETS,
   PRESET_CATEGORIES,
-  QUICK_COLOR_SWATCHES,
   sanitizeChromaSafeColor,
-  TELUGU_FONTS,
-  UNDERLINE_STYLES,
 } from "../constants/studioPresets";
 import { formatTimecode } from "../utils/timeFormat";
+import CaptionStyleControls from "./CaptionStyleControls";
 
 const CAPTION_SCRIPT_OPTIONS = [
   { id: "telugu", label: "Telugu Only", short: "తెలుగు" },
@@ -48,22 +35,6 @@ const INSPECTOR_CATEGORIES = [
   { id: "presets", label: "Presets" },
   { id: "animation", label: "Motion" },
   { id: "fonts", label: "Fonts" },
-];
-
-const WORD_HIGHLIGHT_OPTIONS = [
-  { id: "color", label: "Color Highlight" },
-  { id: "active-box", label: "Active Box" },
-  { id: "chip", label: "Word Chips" },
-  { id: "paper-tag", label: "Paper Tags" },
-  { id: "spotlight", label: "Spotlight Glow" },
-  { id: "karaoke-fill", label: "Karaoke Sweep" },
-  { id: "underline", label: "Active Underline" },
-];
-
-const ENGLISH_FONT_GROUPS = [
-  { id: "Sans", label: "Sans / Editorial / Modern" },
-  { id: "Serif", label: "Serif / Classic / Luxury" },
-  { id: "Display", label: "Display / Bold / Script / Specialty" },
 ];
 
 export default function LeftInspector({
@@ -88,6 +59,10 @@ export default function LeftInspector({
   onApplyPreset,
   animationId,
   onAnimationChange,
+  animationSpeed,
+  onAnimationSpeedChange,
+  animationIntensity,
+  onAnimationIntensityChange,
   chromaId,
   onChromaChange,
   aspectRatioId,
@@ -106,40 +81,19 @@ export default function LeftInspector({
   onContainerStyleChange,
   fxStyle,
   onFxStyleChange,
+  onHighlightColorPick,
 }) {
   const fileInputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [activeCategory, setActiveCategory] = useState("all");
   const [presetCategory, setPresetCategory] = useState("all");
   const [presetQuery, setPresetQuery] = useState("");
-  const [activeStyleTab, setActiveStyleTab] = useState("telugu");
-  const [chromaGuardNotice, setChromaGuardNotice] = useState("");
-
-  useEffect(() => {
-    if (captionLanguage === "telugu") setActiveStyleTab("telugu");
-    else if (captionLanguage === "english") setActiveStyleTab("english");
-  }, [captionLanguage]);
-
-  const activeTeluguFontMeta = getFontMeta(teluguStyle.fontFamily, true);
-  const activeEnglishFontMeta = getFontMeta(englishStyle.fontFamily, false);
 
   const handleFiles = (files) => {
     const file = files?.[0];
     if (file) {
       onAudioFileSelected(file);
     }
-  };
-
-  const guardColorInput = (hex, fallback, applyFn) => {
-    if (isChromaRiskColor(hex)) {
-      setChromaGuardNotice(
-        "Pure chroma green / bright mint & chroma blue blocked to prevent keying holes."
-      );
-      applyFn(fallback);
-      return;
-    }
-    setChromaGuardNotice("");
-    applyFn(sanitizeChromaSafeColor(hex, fallback));
   };
 
   const filteredPresets = useMemo(() => {
@@ -166,9 +120,7 @@ export default function LeftInspector({
   const groqEnabled = Boolean(backendHealth?.groq_enabled);
 
   const showPresets = activeCategory === "all" || activeCategory === "presets";
-  const showMotionSection =
-    activeCategory === "all" || activeCategory === "presets" || activeCategory === "animation";
-  const showFontsAndControls = activeCategory === "all" || activeCategory === "fonts";
+  const showMotionGrid = activeCategory === "animation";
 
   return (
     <aside className="w-full lg:w-[364px] xl:w-[384px] shrink-0 bg-[var(--studio-panel)] border-b lg:border-b-0 lg:border-r border-[var(--studio-border)] overflow-y-auto divide-y divide-[var(--studio-border)] transition-colors">
@@ -390,12 +342,12 @@ export default function LeftInspector({
         </label>
       </section>
 
-      {/* 3. Studio Category Tabs + Searchable Presets & Motion Animations */}
+      {/* 3. Studio Quick Browser Tabs + Searchable Presets (Starting Point Only) */}
       <section className="p-4 space-y-4">
         <div
           className="grid grid-cols-4 p-0.5 rounded-md bg-[var(--studio-input)] border border-[var(--studio-border)]"
           role="tablist"
-          aria-label="Inspector Categories"
+          aria-label="Inspector Quick View"
         >
           {INSPECTOR_CATEGORIES.map((cat) => {
             const active = activeCategory === cat.id;
@@ -423,14 +375,13 @@ export default function LeftInspector({
             <div className="flex items-center justify-between">
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
-                Presets & Styles
+                Presets (Starting Style)
               </h2>
               <span className="text-[10px] text-[var(--studio-muted)]">
                 {filteredPresets.length} styles
               </span>
             </div>
 
-            {/* Search Input */}
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-[var(--studio-muted)] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -453,7 +404,6 @@ export default function LeftInspector({
               )}
             </div>
 
-            {/* Category Filter Pills */}
             <div className="flex flex-wrap gap-1">
               {PRESET_CATEGORIES.map((cat) => {
                 const active = presetCategory === cat.id;
@@ -474,13 +424,12 @@ export default function LeftInspector({
               })}
             </div>
 
-            {/* Preset Grid */}
             {filteredPresets.length === 0 ? (
               <p className="text-[11px] text-[var(--studio-muted)] py-3 text-center">
                 No presets match "{presetQuery}".
               </p>
             ) : (
-              <div className="grid grid-cols-2 gap-1.5 max-h-[304px] overflow-y-auto pr-1">
+              <div className="grid grid-cols-2 gap-1.5 max-h-[264px] overflow-y-auto pr-1">
                 {filteredPresets.map((preset) => {
                   const active = selectedPresetId === preset.id;
                   const swatchColor = sanitizeChromaSafeColor(
@@ -529,57 +478,41 @@ export default function LeftInspector({
           </div>
         )}
 
-        {showMotionSection && (
+        {showMotionGrid && (
           <div className="space-y-2 pt-1">
             <div className="flex items-center justify-between">
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
-                Motion Animation
+                Motion Presets
               </h2>
               <span className="text-[10px] font-mono text-[var(--studio-accent-text)]">
                 {activeAnimMeta.label}
               </span>
             </div>
-
-            <select
-              value={animationId}
-              onChange={(e) => onAnimationChange(e.target.value)}
-              aria-label="Caption Animation Mode"
-              className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
-            >
-              {ANIMATION_MODES.map((anim) => (
-                <option key={anim.id} value={anim.id}>
-                  {anim.label} — {anim.description}
-                </option>
-              ))}
-            </select>
-
-            {activeCategory === "animation" && (
-              <div className="grid grid-cols-2 gap-1.5 pt-1">
-                {ANIMATION_MODES.map((anim) => {
-                  const selected = animationId === anim.id;
-                  return (
-                    <button
-                      key={anim.id}
-                      type="button"
-                      onClick={() => onAnimationChange(anim.id)}
-                      className={`text-left p-2 rounded-md border transition-colors ${
-                        selected
-                          ? "bg-[var(--studio-surface)] border-[#F59E0B] text-[var(--studio-text)]"
-                          : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)]"
-                      }`}
-                    >
-                      <div className="text-[11px] font-semibold text-[var(--studio-text)] truncate">
-                        {anim.label}
-                      </div>
-                      <div className="text-[10px] text-[var(--studio-muted)] line-clamp-1 mt-0.5">
-                        {anim.description}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+            <div className="grid grid-cols-2 gap-1.5">
+              {ANIMATION_MODES.map((anim) => {
+                const selected = animationId === anim.id;
+                return (
+                  <button
+                    key={anim.id}
+                    type="button"
+                    onClick={() => onAnimationChange(anim.id)}
+                    className={`text-left p-2 rounded-md border transition-colors ${
+                      selected
+                        ? "bg-[var(--studio-surface)] border-[#F59E0B] text-[var(--studio-text)]"
+                        : "bg-[var(--studio-surface-soft)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)]"
+                    }`}
+                  >
+                    <div className="text-[11px] font-semibold text-[var(--studio-text)] truncate">
+                      {anim.label}
+                    </div>
+                    <div className="text-[10px] text-[var(--studio-muted)] line-clamp-1 mt-0.5">
+                      {anim.description}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </section>
@@ -683,769 +616,37 @@ export default function LeftInspector({
         </label>
       </section>
 
-      {/* 5. Granular Typography & Container Box Controls */}
-      {showFontsAndControls && (
-        <section className="p-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
-              <Type className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
-              Typography & Style Controls
-            </h2>
-          </div>
+      {/* 5. Always-Visible Typography, Highlight, Color, Position & Motion Controls */}
+      <section className="p-4 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)] flex items-center gap-1.5">
+            <Type className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
+            Customize Typography & Colors
+          </h2>
+          <span className="text-[10px] text-[var(--studio-muted)]">Always live</span>
+        </div>
 
-          {chromaGuardNotice && (
-            <div className="flex items-start gap-2 rounded-md bg-[var(--studio-surface)] border border-[#F59E0B]/45 p-2 text-[11px] text-[var(--studio-accent-text)]">
-              <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-              <span>{chromaGuardNotice}</span>
-            </div>
-          )}
-
-          {captionLanguage === "both" && (
-            <div className="grid grid-cols-2 p-0.5 rounded-md bg-[var(--studio-input)] border border-[var(--studio-border)]">
-              <button
-                type="button"
-                onClick={() => setActiveStyleTab("telugu")}
-                className={`py-1.5 rounded text-xs font-medium transition-colors ${
-                  activeStyleTab === "telugu"
-                    ? "bg-[var(--studio-surface)] text-[var(--studio-text)] shadow-sm"
-                    : "text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
-                }`}
-              >
-                తెలుగు Line
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveStyleTab("english")}
-                className={`py-1.5 rounded text-xs font-medium transition-colors ${
-                  activeStyleTab === "english"
-                    ? "bg-[var(--studio-surface)] text-[var(--studio-text)] shadow-sm"
-                    : "text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
-                }`}
-              >
-                English Line
-              </button>
-            </div>
-          )}
-
-          {(captionLanguage === "telugu" ||
-            (captionLanguage === "both" && activeStyleTab === "telugu")) && (
-            <StyleControlBlock
-              label="Telugu Script (తెలుగు)"
-              previewSample="నమస్కారం తెలుగు"
-              style={teluguStyle}
-              fonts={TELUGU_FONTS}
-              activeFontMeta={activeTeluguFontMeta}
-              minSize={24}
-              maxSize={96}
-              onChange={onTeluguStyleChange}
-              onGuardColor={guardColorInput}
-              showFontCards={activeCategory === "fonts"}
-              isEnglish={false}
-            />
-          )}
-
-          {(captionLanguage === "english" ||
-            (captionLanguage === "both" && activeStyleTab === "english")) && (
-            <StyleControlBlock
-              label={
-                englishMode === "meaning"
-                  ? "English Meaning"
-                  : "English Phonetic (Telugish)"
-              }
-              previewSample="VaniScreen Studio"
-              style={englishStyle}
-              fonts={ENGLISH_FONTS}
-              activeFontMeta={activeEnglishFontMeta}
-              minSize={18}
-              maxSize={76}
-              onChange={onEnglishStyleChange}
-              onGuardColor={guardColorInput}
-              showFontCards={activeCategory === "fonts"}
-              isEnglish={true}
-            />
-          )}
-
-          <div className="pt-2 border-t border-[var(--studio-border)]">
-            <EffectsControlBlock
-              fxStyle={fxStyle}
-              onChange={onFxStyleChange}
-              onGuardColor={guardColorInput}
-            />
-          </div>
-
-          <div className="pt-2 border-t border-[var(--studio-border)]">
-            <ContainerControlBlock
-              containerStyle={containerStyle}
-              onChange={onContainerStyleChange}
-              onGuardColor={guardColorInput}
-            />
-          </div>
-        </section>
-      )}
+        <CaptionStyleControls
+          captionLanguage={captionLanguage}
+          englishMode={englishMode}
+          teluguStyle={teluguStyle}
+          onTeluguStyleChange={onTeluguStyleChange}
+          englishStyle={englishStyle}
+          onEnglishStyleChange={onEnglishStyleChange}
+          containerStyle={containerStyle}
+          onContainerStyleChange={onContainerStyleChange}
+          fxStyle={fxStyle}
+          onFxStyleChange={onFxStyleChange}
+          animationId={animationId}
+          onAnimationChange={onAnimationChange}
+          animationSpeed={animationSpeed}
+          onAnimationSpeedChange={onAnimationSpeedChange}
+          animationIntensity={animationIntensity}
+          onAnimationIntensityChange={onAnimationIntensityChange}
+          onHighlightColorPick={onHighlightColorPick}
+          showFontCards={activeCategory === "fonts"}
+        />
+      </section>
     </aside>
-  );
-}
-
-function StyleControlBlock({
-  label,
-  previewSample,
-  style,
-  fonts,
-  activeFontMeta,
-  minSize,
-  maxSize,
-  onChange,
-  onGuardColor,
-  showFontCards,
-  isEnglish,
-}) {
-  const [fontGroupFilter, setFontGroupFilter] = useState("All");
-
-  const filteredGalleryFonts =
-    !isEnglish || fontGroupFilter === "All"
-      ? fonts
-      : fonts.filter((f) => f.group === fontGroupFilter);
-
-  return (
-    <div className="space-y-3.5">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-[var(--studio-text)]">{label}</span>
-        <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--studio-muted)] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={style.enabled}
-            onChange={(e) => onChange({ enabled: e.target.checked })}
-            className="accent-[#EAB308]"
-          />
-          Visible
-        </label>
-      </div>
-
-      {/* Font Family Dropdown with Live Font Rendering & Optgroups */}
-      <div className="space-y-2">
-        <label className="block text-[11px] text-[var(--studio-muted)]">
-          Font Family ({fonts.length} curated faces)
-        </label>
-        <select
-          value={style.fontFamily}
-          onChange={(e) => {
-            const nextFont = fonts.find((f) => f.id === e.target.value);
-            const supportedWeight = nextFont?.weights.includes(style.fontWeight)
-              ? style.fontWeight
-              : nextFont?.weights[nextFont.weights.length - 1] || 400;
-            onChange({ fontFamily: e.target.value, fontWeight: supportedWeight });
-          }}
-          style={{ fontFamily: getFontStack(style.fontFamily, !isEnglish) }}
-          className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2.5 py-2 text-xs text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
-        >
-          {isEnglish
-            ? ENGLISH_FONT_GROUPS.map((grp) => (
-                <optgroup key={grp.id} label={grp.label}>
-                  {fonts
-                    .filter((f) => f.group === grp.id)
-                    .map((font) => (
-                      <option
-                        key={font.id}
-                        value={font.id}
-                        style={{ fontFamily: font.fontStack }}
-                      >
-                        {font.label} — {font.category}
-                      </option>
-                    ))}
-                </optgroup>
-              ))
-            : fonts.map((font) => (
-                <option
-                  key={font.id}
-                  value={font.id}
-                  style={{ fontFamily: font.fontStack }}
-                >
-                  {font.label} — {font.category}
-                </option>
-              ))}
-        </select>
-
-        {showFontCards && (
-          <div className="space-y-2 pt-1">
-            {isEnglish && (
-              <div className="flex items-center gap-1">
-                {["All", "Sans", "Serif", "Display"].map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => setFontGroupFilter(g)}
-                    className={`px-2 py-1 rounded text-[10px] font-medium transition-colors ${
-                      fontGroupFilter === g
-                        ? "bg-[var(--studio-accent-tint)] text-[var(--studio-accent-text)]"
-                        : "bg-[var(--studio-surface)] text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
-                    }`}
-                  >
-                    {g}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-1.5 max-h-[260px] overflow-y-auto pr-1">
-              {filteredGalleryFonts.map((font) => {
-                const selected = style.fontFamily === font.id;
-                return (
-                  <button
-                    key={font.id}
-                    type="button"
-                    onClick={() => {
-                      const supportedWeight = font.weights.includes(style.fontWeight)
-                        ? style.fontWeight
-                        : font.weights[font.weights.length - 1] || 400;
-                      onChange({ fontFamily: font.id, fontWeight: supportedWeight });
-                    }}
-                    className={`text-left p-2 rounded-md border transition-colors ${
-                      selected
-                        ? "bg-[var(--studio-surface)] border-[#F59E0B] text-[var(--studio-text)]"
-                        : "bg-[var(--studio-input)] border-[var(--studio-border)] text-[var(--studio-muted)] hover:border-[var(--studio-border-strong)]"
-                    }`}
-                  >
-                    <div
-                      className="text-xs text-[var(--studio-text)] truncate"
-                      style={{ fontFamily: font.fontStack }}
-                    >
-                      {previewSample}
-                    </div>
-                    <div className="text-[10px] text-[var(--studio-muted)] truncate mt-0.5">
-                      {font.label}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Font Size & Weight */}
-      <div className="grid grid-cols-5 gap-2.5 items-end">
-        <div className="col-span-3 space-y-1">
-          <div className="flex justify-between text-[11px]">
-            <span className="text-[var(--studio-muted)]">Size</span>
-            <span className="font-mono text-[var(--studio-text)]">{style.fontSize}px</span>
-          </div>
-          <input
-            type="range"
-            min={minSize}
-            max={maxSize}
-            value={style.fontSize}
-            onChange={(e) => onChange({ fontSize: Number(e.target.value) })}
-            className="w-full studio-slider"
-          />
-        </div>
-
-        <div className="col-span-2 space-y-1">
-          <label className="block text-[11px] text-[var(--studio-muted)]">Weight</label>
-          <select
-            value={style.fontWeight}
-            onChange={(e) => onChange({ fontWeight: Number(e.target.value) })}
-            className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2 py-1 text-xs text-[var(--studio-text)]"
-          >
-            {activeFontMeta.weights.map((w) => (
-              <option key={w} value={w}>
-                {w}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Line Height & Vertical Position */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <div className="flex justify-between text-[11px]">
-            <span className="text-[var(--studio-muted)]">Line Height</span>
-            <span className="font-mono text-[var(--studio-text)]">
-              {(Number(style.lineHeight) || 1.26).toFixed(2)}
-            </span>
-          </div>
-          <input
-            type="range"
-            min={1.0}
-            max={1.7}
-            step={0.02}
-            value={style.lineHeight ?? 1.26}
-            onChange={(e) => onChange({ lineHeight: Number(e.target.value) })}
-            className="w-full studio-slider"
-          />
-        </div>
-
-        <div className="space-y-1">
-          <div className="flex justify-between text-[11px]">
-            <span className="text-[var(--studio-muted)]">Vertical Y</span>
-            <span className="font-mono text-[var(--studio-text)]">{style.yPct}%</span>
-          </div>
-          <input
-            type="range"
-            min={12}
-            max={93}
-            step={1}
-            value={style.yPct}
-            onChange={(e) => onChange({ yPct: Number(e.target.value) })}
-            className="w-full studio-slider"
-          />
-        </div>
-      </div>
-
-      {/* Letter Spacing & Word Spacing */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1">
-          <div className="flex justify-between text-[11px]">
-            <span className="text-[var(--studio-muted)]">Letter Space</span>
-            <span className="font-mono text-[var(--studio-text)]">
-              {style.letterSpacing ?? 0}px
-            </span>
-          </div>
-          <input
-            type="range"
-            min={-1}
-            max={8}
-            step={0.5}
-            value={style.letterSpacing ?? 0}
-            onChange={(e) => onChange({ letterSpacing: Number(e.target.value) })}
-            className="w-full studio-slider"
-          />
-        </div>
-
-        <div className="space-y-1">
-          <div className="flex justify-between text-[11px]">
-            <span className="text-[var(--studio-muted)]">Word Space</span>
-            <span className="font-mono text-[var(--studio-text)]">
-              {style.wordSpacing ?? 0}px
-            </span>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={24}
-            step={1}
-            value={style.wordSpacing ?? 0}
-            onChange={(e) => onChange({ wordSpacing: Number(e.target.value) })}
-            className="w-full studio-slider"
-          />
-        </div>
-      </div>
-
-      {/* Text Fill Color + Swatches */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-[11px]">
-          <span className="text-[var(--studio-muted)] flex items-center gap-1">
-            <Palette className="w-3 h-3" />
-            Text Fill Color
-          </span>
-          <span className="font-mono text-[var(--studio-muted)] uppercase">{style.color}</span>
-        </div>
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <input
-            type="color"
-            value={style.color}
-            onChange={(e) =>
-              onGuardColor(e.target.value, "#FFFFFF", (safe) =>
-                onChange({ color: safe })
-              )
-            }
-            className="w-7 h-6 rounded bg-transparent border border-[var(--studio-border-strong)] cursor-pointer"
-            aria-label={`${label} color`}
-          />
-          {QUICK_COLOR_SWATCHES.map((hex) => (
-            <button
-              key={hex}
-              type="button"
-              onClick={() => onChange({ color: hex })}
-              title={hex}
-              className={`w-5 h-5 rounded border transition-transform ${
-                style.color.toUpperCase() === hex
-                  ? "border-[#EAB308] scale-110"
-                  : "border-[var(--studio-border-strong)]"
-              }`}
-              style={{ backgroundColor: hex }}
-            />
-          ))}
-        </div>
-      </div>
-
-      {/* Active Highlight Color */}
-      <div className="flex items-center justify-between gap-2 text-[11px]">
-        <span className="text-[var(--studio-muted)]">Active Word Highlight</span>
-        <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[var(--studio-muted)] uppercase">
-            {style.highlightColor || "#FACC15"}
-          </span>
-          <input
-            type="color"
-            value={style.highlightColor || "#FACC15"}
-            onChange={(e) =>
-              onGuardColor(e.target.value, "#FACC15", (safe) =>
-                onChange({ highlightColor: safe })
-              )
-            }
-            className="w-7 h-6 rounded bg-transparent border border-[var(--studio-border-strong)] cursor-pointer"
-            aria-label={`${label} highlight color`}
-          />
-        </div>
-      </div>
-
-      {/* Stroke Color & Thickness */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-[11px]">
-          <span className="text-[var(--studio-muted)]">Stroke Thickness</span>
-          <span className="font-mono text-[var(--studio-text)]">{style.strokeWidth}px</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <input
-            type="color"
-            value={style.strokeColor}
-            onChange={(e) =>
-              onGuardColor(e.target.value, "#0B0D10", (safe) =>
-                onChange({ strokeColor: safe })
-              )
-            }
-            className="w-7 h-6 rounded bg-transparent border border-[var(--studio-border-strong)] cursor-pointer shrink-0"
-            aria-label={`${label} stroke color`}
-          />
-          <input
-            type="range"
-            min={0}
-            max={22}
-            step={1}
-            value={style.strokeWidth}
-            onChange={(e) => onChange({ strokeWidth: Number(e.target.value) })}
-            className="w-full studio-slider"
-          />
-        </div>
-      </div>
-
-      {/* Drop Shadow Depth & Blur + Case Transform */}
-      <div className="space-y-2 pt-0.5">
-        <div className="flex items-center justify-between gap-2">
-          {isEnglish ? (
-            <select
-              value={style.textTransform || "none"}
-              onChange={(e) => onChange({ textTransform: e.target.value })}
-              className="bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2 py-1 text-[11px] text-[var(--studio-text)]"
-            >
-              <option value="none">Case: As-is</option>
-              <option value="capitalize">Case: Title</option>
-              <option value="uppercase">Case: UPPER</option>
-            </select>
-          ) : (
-            <span className="text-[11px] text-[var(--studio-muted)]">Drop Shadow</span>
-          )}
-
-          <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--studio-muted)] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={Boolean(style.shadow)}
-              onChange={(e) => onChange({ shadow: e.target.checked })}
-              className="accent-[#EAB308]"
-            />
-            Enable Shadow
-          </label>
-        </div>
-
-        {style.shadow && (
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <div className="flex justify-between text-[10px]">
-                <span className="text-[var(--studio-muted)]">Shadow Depth</span>
-                <span className="font-mono text-[var(--studio-text)]">
-                  {style.shadowDepth ?? 4}px
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={16}
-                step={1}
-                value={style.shadowDepth ?? 4}
-                onChange={(e) => onChange({ shadowDepth: Number(e.target.value) })}
-                className="w-full studio-slider"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between text-[10px]">
-                <span className="text-[var(--studio-muted)]">Shadow Blur</span>
-                <span className="font-mono text-[var(--studio-text)]">
-                  {style.shadowBlur ?? 4}px
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={24}
-                step={1}
-                value={style.shadowBlur ?? 4}
-                onChange={(e) => onChange({ shadowBlur: Number(e.target.value) })}
-                className="w-full studio-slider"
-              />
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function ContainerControlBlock({ containerStyle, onChange, onGuardColor }) {
-  const hasBox = containerStyle.mode !== "none";
-
-  return (
-    <div className="space-y-3 pt-1">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-[var(--studio-text)] flex items-center gap-1.5">
-          <Box className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
-          Backing Container
-        </span>
-      </div>
-
-      <select
-        value={containerStyle.mode || "none"}
-        onChange={(e) => onChange({ mode: e.target.value })}
-        className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2.5 py-1.5 text-xs text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
-        aria-label="Backing Container Mode"
-      >
-        {CONTAINER_MODES.map((m) => (
-          <option key={m.id} value={m.id}>
-            {m.label}
-          </option>
-        ))}
-      </select>
-
-      {hasBox && (
-        <>
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-[var(--studio-muted)]">Box Color</span>
-              <span className="font-mono text-[var(--studio-muted)] uppercase">
-                {containerStyle.bgColor || "#111318"}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <input
-                type="color"
-                value={containerStyle.bgColor || "#111318"}
-                onChange={(e) =>
-                  onGuardColor(e.target.value, "#111318", (safe) =>
-                    onChange({ bgColor: safe })
-                  )
-                }
-                className="w-7 h-6 rounded bg-transparent border border-[var(--studio-border-strong)] cursor-pointer"
-                aria-label="Backing box color"
-              />
-              {CONTAINER_COLOR_SWATCHES.map((hex) => (
-                <button
-                  key={hex}
-                  type="button"
-                  onClick={() => onChange({ bgColor: hex })}
-                  title={hex}
-                  className={`w-5 h-5 rounded border transition-transform ${
-                    (containerStyle.bgColor || "").toUpperCase() === hex
-                      ? "border-[#EAB308] scale-110"
-                      : "border-[var(--studio-border-strong)]"
-                  }`}
-                  style={{ backgroundColor: hex }}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <div className="flex justify-between text-[11px]">
-                <span className="text-[var(--studio-muted)]">Corner Radius</span>
-                <span className="font-mono text-[var(--studio-text)]">
-                  {containerStyle.radius ?? 18}px
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={40}
-                step={1}
-                value={containerStyle.radius ?? 18}
-                onChange={(e) => onChange({ radius: Number(e.target.value) })}
-                className="w-full studio-slider"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between text-[11px]">
-                <span className="text-[var(--studio-muted)]">Opacity</span>
-                <span className="font-mono text-[var(--studio-text)]">
-                  {Math.round((containerStyle.bgOpacity ?? 0.96) * 100)}%
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0.65}
-                max={1}
-                step={0.01}
-                value={containerStyle.bgOpacity ?? 0.96}
-                onChange={(e) => onChange({ bgOpacity: Number(e.target.value) })}
-                className="w-full studio-slider"
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 text-[11px]">
-            <label className="inline-flex items-center gap-1.5 text-[var(--studio-muted)] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={
-                  Boolean(containerStyle.accentBar) ||
-                  containerStyle.mode === "lower-third"
-                }
-                disabled={containerStyle.mode === "lower-third"}
-                onChange={(e) => onChange({ accentBar: e.target.checked })}
-                className="accent-[#EAB308]"
-              />
-              Left Accent Bar
-            </label>
-            <input
-              type="color"
-              value={containerStyle.accentColor || "#F59E0B"}
-              onChange={(e) =>
-                onGuardColor(e.target.value, "#F59E0B", (safe) =>
-                  onChange({ accentColor: safe })
-                )
-              }
-              className="w-7 h-6 rounded bg-transparent border border-[var(--studio-border-strong)] cursor-pointer"
-              aria-label="Container accent color"
-            />
-          </div>
-        </>
-      )}
-
-      <label className="flex items-center justify-between text-[11px] text-[var(--studio-muted)] cursor-pointer select-none">
-        <span>Gold quote divider rule</span>
-        <input
-          type="checkbox"
-          checked={Boolean(containerStyle.dividerEnabled)}
-          onChange={(e) => onChange({ dividerEnabled: e.target.checked })}
-          className="accent-[#EAB308]"
-        />
-      </label>
-    </div>
-  );
-}
-
-function EffectsControlBlock({ fxStyle = {}, onChange, onGuardColor }) {
-  return (
-    <div className="space-y-3 pt-1">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-[var(--studio-text)] flex items-center gap-1.5">
-          <Wand2 className="w-3.5 h-3.5 text-[var(--studio-accent-text)]" />
-          Layout, 3D & Highlights
-        </span>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <div className="space-y-1">
-          <label className="block text-[10px] text-[var(--studio-muted)]">Layout Lockup</label>
-          <select
-            value={fxStyle.layoutMode || "standard"}
-            onChange={(e) => onChange({ layoutMode: e.target.value })}
-            className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2 py-1.5 text-[11px] text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
-          >
-            {LAYOUT_MODES.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="space-y-1">
-          <label className="block text-[10px] text-[var(--studio-muted)]">Word Style</label>
-          <select
-            value={fxStyle.wordHighlightMode || "color"}
-            onChange={(e) => onChange({ wordHighlightMode: e.target.value })}
-            className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2 py-1.5 text-[11px] text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
-          >
-            {WORD_HIGHLIGHT_OPTIONS.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <div className="space-y-1">
-          <label className="block text-[10px] text-[var(--studio-muted)]">Underline Decor</label>
-          <select
-            value={fxStyle.underlineStyle || "none"}
-            onChange={(e) => onChange({ underlineStyle: e.target.value })}
-            className="w-full bg-[var(--studio-surface)] border border-[var(--studio-border)] rounded-md px-2 py-1.5 text-[11px] text-[var(--studio-text)] focus:outline-none focus:border-[#EAB308]"
-          >
-            {UNDERLINE_STYLES.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="space-y-1">
-          <div className="flex justify-between text-[10px]">
-            <span className="text-[var(--studio-muted)]">3D Extrude</span>
-            <span className="font-mono text-[var(--studio-text)]">
-              {fxStyle.extrudeDepth || 0}px
-            </span>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={12}
-            step={1}
-            value={fxStyle.extrudeDepth || 0}
-            onChange={(e) => onChange({ extrudeDepth: Number(e.target.value) })}
-            className="w-full studio-slider mt-1"
-          />
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between gap-2 text-[11px]">
-        <label className="inline-flex items-center gap-1.5 text-[var(--studio-muted)] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={Boolean(fxStyle.italic)}
-            onChange={(e) => onChange({ italic: e.target.checked })}
-            className="accent-[#EAB308]"
-          />
-          Italic slant
-        </label>
-
-        <label className="inline-flex items-center gap-1.5 text-[var(--studio-muted)] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={Boolean(fxStyle.hollowFill)}
-            onChange={(e) => onChange({ hollowFill: e.target.checked })}
-            className="accent-[#EAB308]"
-          />
-          Hollow outline
-        </label>
-
-        <input
-          type="color"
-          value={fxStyle.underlineColor || "#F59E0B"}
-          onChange={(e) =>
-            onGuardColor(e.target.value, "#F59E0B", (safe) =>
-              onChange({ underlineColor: safe })
-            )
-          }
-          title="Decor & Glow Accent Color"
-          className="w-7 h-6 rounded bg-transparent border border-[var(--studio-border-strong)] cursor-pointer"
-          aria-label="Decor accent color"
-        />
-      </div>
-    </div>
   );
 }

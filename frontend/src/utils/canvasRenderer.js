@@ -102,6 +102,20 @@ function hexToRgba(hex, alpha = 1) {
   return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, alpha))})`;
 }
 
+/**
+ * Compute readable contrasting ink (#111827 or #FFFFFF) against any chroma-safe pill/badge color.
+ */
+function getContrastingInk(hex, fallback = "#111827") {
+  const clean = sanitizeChromaSafeColor(hex, "#FACC15").replace("#", "");
+  if (clean.length !== 6) return fallback;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  if ([r, g, b].some((v) => Number.isNaN(v))) return fallback;
+  const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luma > 0.62 ? "#111827" : "#FFFFFF";
+}
+
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
 }
@@ -198,7 +212,8 @@ export function findActiveCaption(captions, currentTime, englishMode = "phonetic
 }
 
 /**
- * Deterministic timestamp-driven motion state for both live preview & offline capture.
+ * Deterministic timestamp-driven motion state for both live preview & offline capture,
+ * supporting customizable speed and motion intensity multipliers.
  */
 function resolveAnimationState(
   animationId,
@@ -206,7 +221,9 @@ function resolveAnimationState(
   currentTime,
   canvasWidth,
   canvasHeight,
-  settleIdleAtZero = false
+  settleIdleAtZero = false,
+  animationSpeed = 1,
+  animationIntensity = 1
 ) {
   const base = {
     animationId: animationId || "none",
@@ -228,6 +245,8 @@ function resolveAnimationState(
     return base;
   }
 
+  const speed = clamp(Number(animationSpeed) || 1, 0.35, 3.0);
+  const intensity = clamp(Number(animationIntensity) || 1, 0.2, 2.5);
   const unit = Math.min(canvasWidth, canvasHeight) / 1080;
   const segStart = Number(cap.start) || 0;
   const segEnd = Number(cap.end) || segStart + 1;
@@ -239,7 +258,7 @@ function resolveAnimationState(
   const settledElapsed =
     settleIdleAtZero && rawElapsed < 0.02
       ? Math.min(segDur * 0.6, 0.35)
-      : rawElapsed;
+      : rawElapsed * speed;
 
   switch (animationId) {
     case "smooth-fade": {
@@ -253,7 +272,7 @@ function resolveAnimationState(
       const p = easeOutCubic(settledElapsed / Math.min(0.28, segDur * 0.45));
       return {
         ...base,
-        offsetY: (1 - p) * 48 * unit,
+        offsetY: (1 - p) * 48 * unit * intensity,
         alpha: clamp(settledElapsed / 0.14 + (settleIdleAtZero ? 1 : 0), 0, 1),
       };
     }
@@ -261,7 +280,7 @@ function resolveAnimationState(
       const p = easeOutCubic(settledElapsed / Math.min(0.28, segDur * 0.45));
       return {
         ...base,
-        offsetX: -(1 - p) * 76 * unit,
+        offsetX: -(1 - p) * 76 * unit * intensity,
         alpha: clamp(settledElapsed / 0.14 + (settleIdleAtZero ? 1 : 0), 0, 1),
       };
     }
@@ -269,8 +288,8 @@ function resolveAnimationState(
       const p = easeOutBack(settledElapsed / Math.min(0.32, segDur * 0.5));
       return {
         ...base,
-        offsetY: (1 - p) * 58 * unit,
-        scale: 0.9 + 0.1 * p,
+        offsetY: (1 - p) * 58 * unit * intensity,
+        scale: 1 + (-0.1 + 0.1 * p) * intensity,
         alpha: clamp(settledElapsed / 0.12 + (settleIdleAtZero ? 1 : 0), 0, 1),
       };
     }
@@ -278,7 +297,7 @@ function resolveAnimationState(
       const p = easeOutCubic(settledElapsed / Math.min(0.26, segDur * 0.4));
       return {
         ...base,
-        scale: 0.78 + 0.22 * p,
+        scale: Math.max(0.4, 1 - 0.22 * (1 - p) * intensity),
         alpha: clamp(p, 0, 1),
       };
     }
@@ -286,8 +305,8 @@ function resolveAnimationState(
       const p = easeOutBack(settledElapsed / Math.min(0.3, segDur * 0.45));
       return {
         ...base,
-        scale: 0.72 + 0.28 * p,
-        rotation: (1 - clamp(p, 0, 1.06)) * -0.14,
+        scale: Math.max(0.4, 1 - 0.28 * (1 - p) * intensity),
+        rotation: (1 - clamp(p, 0, 1.06)) * -0.14 * intensity,
         alpha: clamp(settledElapsed / 0.12 + (settleIdleAtZero ? 1 : 0), 0, 1),
       };
     }
@@ -295,13 +314,12 @@ function resolveAnimationState(
       const p = easeOutCubic(settledElapsed / Math.min(0.3, segDur * 0.45));
       return {
         ...base,
-        blurPx: Math.max(0, (1 - p) * 14 * unit),
-        scale: 0.95 + 0.05 * p,
+        blurPx: Math.max(0, (1 - p) * 14 * unit * intensity),
+        scale: Math.max(0.7, 1 - 0.05 * (1 - p) * intensity),
         alpha: clamp(p, 0, 1),
       };
     }
     case "color-bounce": {
-      // Find active word onset elapsed inside segment
       const words = Array.isArray(cap.words) ? cap.words : [];
       let wordStart = segStart;
       for (const w of words) {
@@ -309,28 +327,36 @@ function resolveAnimationState(
           wordStart = w.start;
         }
       }
-      const wordElapsed = Math.max(0, currentTime - wordStart);
+      const wordElapsed = Math.max(0, (currentTime - wordStart) * speed);
       const decay = Math.exp(-wordElapsed * 10);
       return {
         ...base,
-        activeWordPopScale: settleIdleAtZero && currentTime <= 0.001 ? 1.08 : 1 + 0.13 * decay,
-        activeWordHopY: settleIdleAtZero && currentTime <= 0.001 ? -4 * unit : -11 * unit * decay,
+        activeWordPopScale:
+          settleIdleAtZero && currentTime <= 0.001
+            ? 1 + 0.08 * intensity
+            : 1 + 0.13 * intensity * decay,
+        activeWordHopY:
+          settleIdleAtZero && currentTime <= 0.001
+            ? -4 * unit * intensity
+            : -11 * unit * intensity * decay,
       };
     }
     case "typewriter": {
-      const dur = Math.max(0.28, segDur * 0.75);
-      const ratio = settleIdleAtZero && currentTime <= 0.001
-        ? 0.72
-        : clamp(rawElapsed / dur, 0.04, 1);
+      const dur = Math.max(0.22, (segDur * 0.75) / speed);
+      const ratio =
+        settleIdleAtZero && currentTime <= 0.001
+          ? 0.72
+          : clamp(rawElapsed / dur, 0.04, 1);
       return {
         ...base,
         typewriterRatio: ratio,
       };
     }
     case "by-word": {
-      const progressRatio = settleIdleAtZero && currentTime <= 0.001
-        ? 0.65
-        : clamp(rawElapsed / segDur, 0, 1);
+      const progressRatio =
+        settleIdleAtZero && currentTime <= 0.001
+          ? 0.65
+          : clamp((rawElapsed * speed) / segDur, 0, 1);
       return {
         ...base,
         progressiveReveal: true,
@@ -641,6 +667,12 @@ function buildStyledLayout(
   }
   ctx.restore();
 
+  const anchorX = clamp(
+    canvasWidth * (0.5 + (Number(style.xOffsetPct) || 0) / 100),
+    canvasWidth * 0.12,
+    canvasWidth * 0.88
+  );
+  const textAlign = style.textAlign || "center";
   const centerY = canvasHeight * ((style.yPct ?? 74) / 100);
   const topY = centerY - totalHeight / 2;
 
@@ -655,6 +687,8 @@ function buildStyledLayout(
     fontSize: baseFontSize,
     blockHeight: totalHeight,
     maxLineWidth: maxRowWidth,
+    anchorX,
+    textAlign,
     centerY,
     topY,
     bottomY: topY + totalHeight,
@@ -755,29 +789,53 @@ function drawStyledBlock(
 ) {
   if (!layout) return;
 
-  const { rows, style, unitScale } = layout;
+  const { rows, style, unitScale, anchorX, textAlign, maxLineWidth } = layout;
   const wordHighlightMode = fx?.wordHighlightMode || "color";
+  const highlightWordEnabled = fx?.highlightWord !== false && highlightActiveWord;
+  const highlightAccentLine = Boolean(fx?.highlightAccentLine);
+  const highlightPillBg =
+    fx?.highlightPillBg !== undefined
+      ? Boolean(fx.highlightPillBg)
+      : wordHighlightMode === "active-box" ||
+        wordHighlightMode === "chip" ||
+        wordHighlightMode === "paper-tag";
+
+  const effectiveMode =
+    wordHighlightMode === "color" && highlightPillBg ? "active-box" : wordHighlightMode;
+
   const extrudeDepth = Math.max(0, Number(fx?.extrudeDepth) || 0);
-  const safeExtrudeColor = sanitizeChromaSafeColor(fx?.extrudeColor || "#090B0E", "#090B0E");
-  const safeGlowColor = fx?.glowColor ? sanitizeChromaSafeColor(fx.glowColor, "#F59E0B") : "";
+  const shadowColorHex = fx?.shadowColor || style.shadowColor || "#000000";
+  const shadowRgba = hexToRgba(shadowColorHex, 0.9);
+  const safeExtrudeColor = sanitizeChromaSafeColor(
+    fx?.extrudeColor || shadowColorHex || "#090B0E",
+    "#090B0E"
+  );
+  const highlightColor = pickActiveHighlightColor(style);
+  const rawGlow = fx?.glowColor ? sanitizeChromaSafeColor(fx.glowColor, highlightColor) : "";
+  const safeGlowColor = highlightAccentLine && glowNeedsHighlight(fx) ? highlightColor : rawGlow;
   const glowBlur = Math.max(0, Number(fx?.glowBlur) || 0);
   const hollowFill = Boolean(fx?.hollowFill);
-  const gradientColors = Array.isArray(fx?.gradientColors) && fx.gradientColors.length >= 2
-    ? fx.gradientColors.map((c) => sanitizeChromaSafeColor(c, "#FACC15"))
-    : null;
+  const gradientColors =
+    Array.isArray(fx?.gradientColors) && fx.gradientColors.length >= 2
+      ? fx.gradientColors.map((c) => sanitizeChromaSafeColor(c, "#FACC15"))
+      : null;
 
   const baseColor = sanitizeChromaSafeColor(style.color, "#FFFFFF");
   const safeStrokeColor = sanitizeChromaSafeColor(style.strokeColor, "#0B0D10");
-  const highlightColor = pickActiveHighlightColor(style);
   const strokeWidth = Math.max(0, Number(style.strokeWidth) || 0) * unitScale;
+  const activeUnderlineColor = highlightAccentLine
+    ? highlightColor
+    : sanitizeChromaSafeColor(fx?.underlineColor || highlightColor, highlightColor);
 
   const totalTokensInBlock = rows.reduce((sum, r) => sum + r.tokens.length, 0);
   const maxProgIdx =
-    animState.progressiveReveal && wordHighlightMode === "color"
+    animState.progressiveReveal && effectiveMode === "color"
       ? activeWordIndex >= 0
         ? activeWordIndex
         : Math.max(0, Math.floor((animState.progressRatio || 1) * Math.max(1, totalTokensInBlock)))
       : Infinity;
+
+  const safeMarginX = canvasWidth * 0.06;
 
   ctx.save();
   ctx.textBaseline = "middle";
@@ -786,55 +844,18 @@ function drawStyledBlock(
 
   for (let rIdx = 0; rIdx < rows.length; rIdx += 1) {
     const row = rows[rIdx];
-    const rowCenterX = canvasWidth / 2 + (row.offsetX || 0);
     const rowCenterY = row.centerY;
 
     ctx.save();
     ctx.font = row.fontString;
     applyCanvasSpacing(ctx, row.letterSpacing ?? style.letterSpacing, style.wordSpacing);
 
-    if (row.rowRotation) {
-      ctx.translate(rowCenterX, rowCenterY);
-      ctx.rotate(row.rowRotation);
-      ctx.translate(-rowCenterX, -rowCenterY);
-    }
-
     const rowColor = row.accentTint ? highlightColor : baseColor;
     const totalW = ctx.measureText(row.lineText).width;
-    const hasCustomPerTokenBoxes =
-      wordHighlightMode === "chip" ||
-      wordHighlightMode === "paper-tag" ||
-      wordHighlightMode === "active-box" ||
-      wordHighlightMode === "spotlight" ||
-      wordHighlightMode === "underline" ||
-      wordHighlightMode === "karaoke-fill" ||
-      row.isScatter ||
-      animState.activeWordPopScale > 1.005 ||
-      animState.progressiveReveal ||
-      (highlightActiveWord &&
-        activeWordIndex >= 0 &&
-        row.tokens.some((t) => t.wordIndex === activeWordIndex));
-
-    // Subtle baseline marker swipe before text if preset uses 'marker'
-    if (fx?.underlineStyle === "marker") {
-      drawUnderlineDecoration(
-        ctx,
-        "marker",
-        fx.underlineColor,
-        rowCenterX - totalW / 2,
-        rowCenterX + totalW / 2,
-        rowCenterY + row.fontSize * 0.36,
-        unitScale
-      );
-    }
-
     const spaceWidth = ctx.measureText(" ").width;
     const extraTokenGap =
-      wordHighlightMode === "chip" || wordHighlightMode === "paper-tag"
-        ? 14 * unitScale
-        : 0;
+      effectiveMode === "chip" || effectiveMode === "paper-tag" ? 14 * unitScale : 0;
 
-    // Measure individual token X layout when per-word styling applies
     const tokenMetrics = [];
     let runningX = 0;
     for (let tIdx = 0; tIdx < row.tokens.length; tIdx += 1) {
@@ -844,10 +865,68 @@ function drawStyledBlock(
       runningX += w + spaceWidth + extraTokenGap;
     }
     const measuredRowWidth = Math.max(0, runningX - spaceWidth - extraTokenGap);
-    const rowStartX = rowCenterX - (hasCustomPerTokenBoxes ? measuredRowWidth : totalW) / 2;
+
+    const hasCustomPerTokenBoxes =
+      effectiveMode === "chip" ||
+      effectiveMode === "paper-tag" ||
+      effectiveMode === "active-box" ||
+      effectiveMode === "spotlight" ||
+      effectiveMode === "underline" ||
+      effectiveMode === "karaoke-fill" ||
+      row.isScatter ||
+      animState.activeWordPopScale > 1.005 ||
+      animState.progressiveReveal ||
+      (highlightActiveWord &&
+        activeWordIndex >= 0 &&
+        row.tokens.some((t) => t.wordIndex === activeWordIndex));
+
+    const activeRowWidth = hasCustomPerTokenBoxes ? measuredRowWidth : totalW;
+
+    let rowCenterX;
+    if (textAlign === "left") {
+      const blockLeft = clamp(
+        (anchorX ?? canvasWidth / 2) - maxLineWidth / 2,
+        safeMarginX,
+        canvasWidth - safeMarginX - activeRowWidth
+      );
+      rowCenterX = blockLeft + activeRowWidth / 2 + (row.offsetX || 0);
+    } else if (textAlign === "right") {
+      const blockRight = clamp(
+        (anchorX ?? canvasWidth / 2) + maxLineWidth / 2,
+        safeMarginX + activeRowWidth,
+        canvasWidth - safeMarginX
+      );
+      rowCenterX = blockRight - activeRowWidth / 2 + (row.offsetX || 0);
+    } else {
+      rowCenterX = clamp(
+        (anchorX ?? canvasWidth / 2) + (row.offsetX || 0),
+        safeMarginX + activeRowWidth / 2,
+        canvasWidth - safeMarginX - activeRowWidth / 2
+      );
+    }
+
+    if (row.rowRotation) {
+      ctx.translate(rowCenterX, rowCenterY);
+      ctx.rotate(row.rowRotation);
+      ctx.translate(-rowCenterX, -rowCenterY);
+    }
+
+    // Subtle baseline marker swipe before text if preset uses 'marker'
+    if (fx?.underlineStyle === "marker") {
+      drawUnderlineDecoration(
+        ctx,
+        "marker",
+        activeUnderlineColor,
+        rowCenterX - activeRowWidth / 2,
+        rowCenterX + activeRowWidth / 2,
+        rowCenterY + row.fontSize * 0.36,
+        unitScale
+      );
+    }
+
+    const rowStartX = rowCenterX - activeRowWidth / 2;
 
     if (!hasCustomPerTokenBoxes && !gradientColors) {
-      // Fast single-string centered pass (zero jitter on kerning / Telugu ligatures across whole row)
       const passShadowDepth = Math.max(
         0,
         Number(style.shadowDepth ?? Math.round(row.fontSize * 0.06))
@@ -882,7 +961,7 @@ function drawStyledBlock(
       }
 
       if (style.shadow && (containerMode === "none" || passShadowBlur > 0 || passShadowDepth > 0)) {
-        ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+        ctx.shadowColor = shadowRgba;
         ctx.shadowBlur = passShadowBlur;
         ctx.shadowOffsetX = 0;
         ctx.shadowOffsetY = passShadowDepth;
@@ -906,9 +985,14 @@ function drawStyledBlock(
       }
     } else {
       // Token-by-token rendering supporting active boxes, paper tags, chips, spotlight, scatter, gradient, 3D
+      const resolvedPillColor = sanitizeChromaSafeColor(
+        fx?.highlightBgColor || highlightColor,
+        highlightColor
+      );
+
       for (let tIdx = 0; tIdx < tokenMetrics.length; tIdx += 1) {
         const tm = tokenMetrics[tIdx];
-        if (tm.wordIndex > maxProgIdx && wordHighlightMode === "color") {
+        if (tm.wordIndex > maxProgIdx && effectiveMode === "color") {
           continue;
         }
 
@@ -917,7 +1001,7 @@ function drawStyledBlock(
           activeWordIndex >= 0 &&
           tm.wordIndex === activeWordIndex;
         const isPastOrCurrentKaraoke =
-          highlightActiveWord &&
+          highlightWordEnabled &&
           activeWordIndex >= 0 &&
           tm.wordIndex <= activeWordIndex;
 
@@ -936,7 +1020,7 @@ function drawStyledBlock(
 
         const popScale = isActive
           ? Math.max(
-              wordHighlightMode === "spotlight" ? 1.07 : 1,
+              effectiveMode === "spotlight" ? 1.07 : 1,
               animState.activeWordPopScale || 1
             )
           : 1;
@@ -946,12 +1030,12 @@ function drawStyledBlock(
         if (scatterRot) ctx.rotate(scatterRot);
         if (popScale !== 1) ctx.scale(popScale, popScale);
 
-        if (wordHighlightMode === "spotlight" && !isActive && activeWordIndex >= 0) {
+        if (effectiveMode === "spotlight" && !isActive && activeWordIndex >= 0) {
           ctx.globalAlpha *= Number(fx?.dimInactiveAlpha ?? 0.56);
         }
 
         // Token backing shapes: paper-tag, chip, or active-box
-        if (wordHighlightMode === "paper-tag") {
+        if (effectiveMode === "paper-tag") {
           const padX = 14 * unitScale;
           const padY = 8 * unitScale;
           const boxW = tm.width + padX * 2;
@@ -959,60 +1043,66 @@ function drawStyledBlock(
           const tagAngle = tIdx % 2 === 0 ? -0.028 : 0.028;
           ctx.save();
           if (!scatterRot) ctx.rotate(tagAngle);
-          ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
+          ctx.shadowColor = shadowRgba;
           ctx.shadowBlur = 8 * unitScale;
           ctx.shadowOffsetY = 4 * unitScale;
-          ctx.fillStyle = isActive
-            ? sanitizeChromaSafeColor(fx.highlightBgColor || "#FACC15", "#FACC15")
-            : sanitizeChromaSafeColor(fx.chipBgColor || "#FFFBEB", "#FFFBEB");
+          ctx.fillStyle =
+            isActive && highlightPillBg
+              ? resolvedPillColor
+              : sanitizeChromaSafeColor(fx.chipBgColor || "#FFFBEB", "#FFFBEB");
           drawRoundedRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, 8 * unitScale);
           ctx.fill();
           ctx.restore();
-        } else if (wordHighlightMode === "chip") {
+        } else if (effectiveMode === "chip") {
           const padX = 14 * unitScale;
           const padY = 7 * unitScale;
           const boxW = tm.width + padX * 2;
           const boxH = row.fontSize * 1.16 + padY;
           ctx.save();
-          ctx.fillStyle = isActive
-            ? sanitizeChromaSafeColor(fx.highlightBgColor || "#FACC15", "#FACC15")
-            : sanitizeChromaSafeColor(fx.chipBgColor || "#111318", "#111318");
+          ctx.fillStyle =
+            isActive && highlightPillBg
+              ? resolvedPillColor
+              : sanitizeChromaSafeColor(fx.chipBgColor || "#111318", "#111318");
           drawRoundedRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, boxH / 2);
           ctx.fill();
           ctx.restore();
-        } else if (wordHighlightMode === "active-box" && isActive) {
+        } else if (effectiveMode === "active-box" && isActive && highlightPillBg) {
           const padX = 12 * unitScale;
           const padY = 7 * unitScale;
           const boxW = tm.width + padX * 2;
           const boxH = row.fontSize * 1.18 + padY;
           ctx.save();
-          ctx.fillStyle = sanitizeChromaSafeColor(
-            fx.highlightBgColor || "#F59E0B",
-            "#F59E0B"
-          );
+          ctx.fillStyle = resolvedPillColor;
           drawRoundedRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, 12 * unitScale);
           ctx.fill();
           ctx.restore();
         }
 
-        // Determine token fill color
+        // Determine readable token fill color
         let fillTarget = rowColor;
-        if (wordHighlightMode === "chip" || wordHighlightMode === "active-box") {
-          fillTarget = isActive
-            ? sanitizeChromaSafeColor(fx.highlightTextColor || "#FFFFFF", "#FFFFFF")
-            : rowColor;
-        } else if (wordHighlightMode === "karaoke-fill") {
-          fillTarget = isPastOrCurrentKaraoke ? highlightColor : rowColor;
-        } else if (wordHighlightMode === "paper-tag") {
+        const activeHasBoxBg =
+          isActive &&
+          highlightPillBg &&
+          (effectiveMode === "active-box" ||
+            effectiveMode === "chip" ||
+            effectiveMode === "paper-tag");
+
+        if (activeHasBoxBg) {
+          fillTarget = getContrastingInk(resolvedPillColor);
+        } else if (effectiveMode === "paper-tag") {
           fillTarget = sanitizeChromaSafeColor(fx.chipTextColor || "#111827", "#111827");
-        } else if (isActive) {
+        } else if (effectiveMode === "chip") {
+          fillTarget = sanitizeChromaSafeColor(fx.chipTextColor || "#FFFFFF", "#FFFFFF");
+        } else if (effectiveMode === "karaoke-fill") {
+          fillTarget = isPastOrCurrentKaraoke ? highlightColor : rowColor;
+        } else if (isActive && highlightWordEnabled) {
           fillTarget = highlightColor;
         }
 
         ctx.textAlign = "center";
 
-        if (safeGlowColor && (glowBlur > 0 || wordHighlightMode === "spotlight")) {
-          if (wordHighlightMode !== "spotlight" || isActive) {
+        if (safeGlowColor && (glowBlur > 0 || effectiveMode === "spotlight")) {
+          if (effectiveMode !== "spotlight" || isActive) {
             ctx.save();
             ctx.shadowColor = safeGlowColor;
             ctx.shadowBlur = Math.max(12, glowBlur) * unitScale;
@@ -1037,13 +1127,13 @@ function drawStyledBlock(
         }
 
         if (style.shadow) {
-          ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+          ctx.shadowColor = shadowRgba;
           ctx.shadowBlur = Number(style.shadowBlur ?? 4);
           ctx.shadowOffsetX = 0;
           ctx.shadowOffsetY = Number(style.shadowDepth ?? 4);
         }
 
-        if (strokeWidth > 0 && wordHighlightMode !== "chip" && wordHighlightMode !== "paper-tag") {
+        if (strokeWidth > 0 && effectiveMode !== "chip" && effectiveMode !== "paper-tag" && !activeHasBoxBg) {
           ctx.strokeStyle = safeStrokeColor;
           ctx.lineWidth = strokeWidth;
           ctx.strokeText(tm.text, 0, 0);
@@ -1054,7 +1144,7 @@ function drawStyledBlock(
         ctx.shadowOffsetY = 0;
 
         if (!hollowFill) {
-          if (gradientColors && !isActive) {
+          if (gradientColors && !(isActive && highlightWordEnabled)) {
             const grad = ctx.createLinearGradient(-tm.width / 2, -row.fontSize / 2, tm.width / 2, row.fontSize / 2);
             const denom = Math.max(1, gradientColors.length - 1);
             gradientColors.forEach((col, gIdx) => {
@@ -1067,11 +1157,11 @@ function drawStyledBlock(
           ctx.fillText(tm.text, 0, 0);
         }
 
-        if (wordHighlightMode === "underline" && isActive) {
+        if (effectiveMode === "underline" && isActive) {
           drawUnderlineDecoration(
             ctx,
             "hand",
-            fx?.underlineColor || highlightColor,
+            activeUnderlineColor,
             -tm.width / 2,
             tm.width / 2,
             row.fontSize * 0.58,
@@ -1093,9 +1183,9 @@ function drawStyledBlock(
       drawUnderlineDecoration(
         ctx,
         fx.underlineStyle,
-        fx.underlineColor || highlightColor,
-        rowCenterX - totalW / 2,
-        rowCenterX + totalW / 2,
+        activeUnderlineColor,
+        rowCenterX - activeRowWidth / 2,
+        rowCenterX + activeRowWidth / 2,
         rowCenterY + row.fontSize * 0.62,
         unitScale
       );
@@ -1105,6 +1195,10 @@ function drawStyledBlock(
   }
 
   ctx.restore();
+}
+
+function glowNeedsHighlight(fx) {
+  return Boolean(fx?.glowBlur > 0 && fx?.highlightAccentLine);
 }
 
 /**
@@ -1123,6 +1217,8 @@ export function renderCaptionFrame(ctx, settings) {
     englishMode = "phonetic",
     highlightActiveWord = true,
     animationId = "none",
+    animationSpeed = 1,
+    animationIntensity = 1,
     fx = {},
     teluguStyle,
     englishStyle,
@@ -1149,7 +1245,9 @@ export function renderCaptionFrame(ctx, settings) {
     currentTime,
     width,
     height,
-    !isPlaying && !isExporting
+    !isPlaying && !isExporting,
+    animationSpeed,
+    animationIntensity
   );
 
   if (animState.alpha <= 0.01) return;
@@ -1209,7 +1307,8 @@ export function renderCaptionFrame(ctx, settings) {
   }
 
   const activeLayouts = [teluguLayout, englishLayout].filter(Boolean);
-  const groupCenterX = width / 2;
+  const groupCenterX =
+    activeLayouts.reduce((sum, l) => sum + (l.anchorX ?? width / 2), 0) / activeLayouts.length;
   const minTop = Math.min(...activeLayouts.map((l) => l.topY));
   const maxBottom = Math.max(...activeLayouts.map((l) => l.bottomY));
   const groupCenterY = (minTop + maxBottom) / 2;
@@ -1239,7 +1338,7 @@ export function renderCaptionFrame(ctx, settings) {
     const minBoxWidth = mode === "lower-third" ? width * 0.66 : 240;
     const boxW = Math.min(width * 0.92, Math.max(minBoxWidth, maxTextWidth + padX * 2));
     const boxH = maxBottom - minTop + padY * 2;
-    const boxX = (width - boxW) / 2;
+    const boxX = clamp(groupCenterX - boxW / 2, width * 0.04, width * 0.96 - boxW);
     const boxY = Math.max(24, Math.min(height - boxH - 24, minTop - padY));
     const radius =
       mode === "pill"
@@ -1282,7 +1381,7 @@ export function renderCaptionFrame(ctx, settings) {
       containerStyle?.dividerColor || "#F59E0B",
       "#F59E0B"
     );
-    drawRoundedRect(ctx, (width - divW) / 2, divY - 2, divW, 4, 2);
+    drawRoundedRect(ctx, groupCenterX - divW / 2, divY - 2, divW, 4, 2);
     ctx.fill();
     ctx.restore();
   }

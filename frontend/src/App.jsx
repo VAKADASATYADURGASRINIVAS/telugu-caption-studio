@@ -96,6 +96,8 @@ export default function App() {
   );
   const [selectedPresetId, setSelectedPresetId] = useState("clean-editorial");
   const [animationId, setAnimationId] = useState("none");
+  const [animationSpeed, setAnimationSpeed] = useState(1);
+  const [animationIntensity, setAnimationIntensity] = useState(1);
   const [chromaId, setChromaId] = useState("green");
   const [aspectRatioId, setAspectRatioId] = useState("9:16");
   const [showSafeZones, setShowSafeZones] = useState(true);
@@ -198,6 +200,8 @@ export default function App() {
         englishMode,
         highlightActiveWord,
         animationId,
+        animationSpeed,
+        animationIntensity,
         fx: fxStyle,
         teluguStyle,
         englishStyle,
@@ -216,6 +220,8 @@ export default function App() {
       englishMode,
       highlightActiveWord,
       animationId,
+      animationSpeed,
+      animationIntensity,
       fxStyle,
       teluguStyle,
       englishStyle,
@@ -459,10 +465,46 @@ export default function App() {
     setContainerStyle({ ...preset.containerStyle });
     setFxStyle({ ...(preset.fx || {}) });
     setAnimationId(preset.animationId || "none");
+    setAnimationSpeed(1);
+    setAnimationIntensity(1);
     if (preset.forceHighlight) {
       setHighlightActiveWord(true);
     }
   };
+
+  const handleTeluguStyleChange = useCallback((patch) => {
+    setTeluguStyle((prev) => ({ ...prev, ...patch }));
+    if (typeof patch.color === "string") {
+      setFxStyle((prev) => (prev.gradientColors ? { ...prev, gradientColors: null } : prev));
+    }
+  }, []);
+
+  const handleEnglishStyleChange = useCallback((patch) => {
+    setEnglishStyle((prev) => ({ ...prev, ...patch }));
+    if (typeof patch.color === "string") {
+      setFxStyle((prev) => (prev.gradientColors ? { ...prev, gradientColors: null } : prev));
+    }
+  }, []);
+
+  const handleHighlightColorPick = useCallback((safeHex, lineTarget = "both") => {
+    if (lineTarget === "telugu" || lineTarget === "both") {
+      setTeluguStyle((prev) => ({ ...prev, highlightColor: safeHex }));
+    }
+    if (lineTarget === "english" || lineTarget === "both") {
+      setEnglishStyle((prev) => ({ ...prev, highlightColor: safeHex }));
+    }
+    setFxStyle((prev) => ({
+      ...prev,
+      highlightBgColor: safeHex,
+      underlineColor: safeHex,
+      glowColor: prev.glowBlur > 0 ? safeHex : prev.glowColor,
+    }));
+    setContainerStyle((prev) => ({
+      ...prev,
+      accentColor: safeHex,
+      dividerColor: safeHex,
+    }));
+  }, []);
 
   const handleUpdateCaption = (id, patch) => {
     setCaptions((prev) =>
@@ -628,6 +670,8 @@ export default function App() {
           englishMode,
           highlightActiveWord,
           animationId,
+          animationSpeed,
+          animationIntensity,
           fx: fxStyle,
           teluguStyle,
           englishStyle,
@@ -729,6 +773,10 @@ export default function App() {
           onApplyPreset={handleApplyPreset}
           animationId={animationId}
           onAnimationChange={setAnimationId}
+          animationSpeed={animationSpeed}
+          onAnimationSpeedChange={setAnimationSpeed}
+          animationIntensity={animationIntensity}
+          onAnimationIntensityChange={setAnimationIntensity}
           chromaId={chromaId}
           onChromaChange={setChromaId}
           aspectRatioId={aspectRatioId}
@@ -740,13 +788,9 @@ export default function App() {
           muteMonitorOnExport={muteMonitorOnExport}
           onToggleMuteMonitorOnExport={setMuteMonitorOnExport}
           teluguStyle={teluguStyle}
-          onTeluguStyleChange={(patch) =>
-            setTeluguStyle((prev) => ({ ...prev, ...patch }))
-          }
+          onTeluguStyleChange={handleTeluguStyleChange}
           englishStyle={englishStyle}
-          onEnglishStyleChange={(patch) =>
-            setEnglishStyle((prev) => ({ ...prev, ...patch }))
-          }
+          onEnglishStyleChange={handleEnglishStyleChange}
           containerStyle={containerStyle}
           onContainerStyleChange={(patch) =>
             setContainerStyle((prev) => ({ ...prev, ...patch }))
@@ -755,6 +799,7 @@ export default function App() {
           onFxStyleChange={(patch) =>
             setFxStyle((prev) => ({ ...prev, ...patch }))
           }
+          onHighlightColorPick={handleHighlightColorPick}
         />
 
         <CenterStage
@@ -798,6 +843,25 @@ export default function App() {
           onDeleteCaption={handleDeleteCaption}
           onAddCaption={handleAddCaption}
           onAutoTransliterate={handleAutoTransliterate}
+          teluguStyle={teluguStyle}
+          onTeluguStyleChange={handleTeluguStyleChange}
+          englishStyle={englishStyle}
+          onEnglishStyleChange={handleEnglishStyleChange}
+          containerStyle={containerStyle}
+          onContainerStyleChange={(patch) =>
+            setContainerStyle((prev) => ({ ...prev, ...patch }))
+          }
+          fxStyle={fxStyle}
+          onFxStyleChange={(patch) =>
+            setFxStyle((prev) => ({ ...prev, ...patch }))
+          }
+          onHighlightColorPick={handleHighlightColorPick}
+          animationId={animationId}
+          onAnimationChange={setAnimationId}
+          animationSpeed={animationSpeed}
+          onAnimationSpeedChange={setAnimationSpeed}
+          animationIntensity={animationIntensity}
+          onAnimationIntensityChange={setAnimationIntensity}
         />
       </div>
     </div>

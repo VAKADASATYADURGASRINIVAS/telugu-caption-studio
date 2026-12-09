@@ -6,6 +6,7 @@ import {
   parseTimeInput,
   roundMs,
 } from "../utils/timeFormat";
+import CaptionStyleControls from "./CaptionStyleControls";
 
 export default function TimelinePanel({
   captions,
@@ -21,7 +22,23 @@ export default function TimelinePanel({
   onDeleteCaption,
   onAddCaption,
   onAutoTransliterate,
+  teluguStyle,
+  onTeluguStyleChange,
+  englishStyle,
+  onEnglishStyleChange,
+  containerStyle,
+  onContainerStyleChange,
+  fxStyle,
+  onFxStyleChange,
+  onHighlightColorPick,
+  animationId,
+  onAnimationChange,
+  animationSpeed,
+  onAnimationSpeedChange,
+  animationIntensity,
+  onAnimationIntensityChange,
 }) {
+  const [rightTab, setRightTab] = useState("segments");
   const showTelugu = captionLanguage === "telugu" || captionLanguage === "both";
   const showEnglish = captionLanguage === "english" || captionLanguage === "both";
 
@@ -38,60 +55,123 @@ export default function TimelinePanel({
 
   return (
     <aside className="w-full lg:w-[376px] xl:w-[412px] shrink-0 bg-[var(--studio-panel)] border-t lg:border-t-0 lg:border-l border-[var(--studio-border)] flex flex-col min-h-0 transition-colors">
-      <div className="px-4 py-3 border-b border-[var(--studio-border)] flex items-center justify-between gap-2 shrink-0">
-        <div>
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)]">
-            Caption Timeline
-          </h2>
-          <p className="text-[11px] text-[var(--studio-muted)] mt-0.5">
-            {captions.length} segment{captions.length === 1 ? "" : "s"} • {modeSummary} •{" "}
-            <span className="font-mono text-[var(--studio-text)]">
-              {audioDuration > 0 ? `${audioDuration.toFixed(3)}s` : "0.000s"}
-            </span>
-          </p>
-        </div>
-
-        <button
-          type="button"
-          disabled={!hasAudio || audioDuration <= 0.2}
-          onClick={onAddCaption}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[var(--studio-surface)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-accent-text)] border border-[#EAB308]/35 text-xs font-medium disabled:opacity-40 transition-colors"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          Add Segment
-        </button>
-      </div>
-
-      <div className="flex-1 overflow-y-auto divide-y divide-[var(--studio-border)]">
-        {captions.length === 0 ? (
-          <div className="p-8 text-center space-y-2">
-            <Clock className="w-6 h-6 text-[var(--studio-muted)] mx-auto" />
-            <p className="text-xs text-[var(--studio-text)] font-medium">No caption segments yet</p>
-            <p className="text-[11px] text-[var(--studio-muted)]">
-              Upload a Telugu audio file or click Add Segment to create timed captions.
+      <div className="px-4 py-3 border-b border-[var(--studio-border)] space-y-2.5 shrink-0">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--studio-muted)]">
+              Right Inspector & Timeline
+            </h2>
+            <p className="text-[11px] text-[var(--studio-muted)] mt-0.5">
+              {captions.length} segment{captions.length === 1 ? "" : "s"} • {modeSummary} •{" "}
+              <span className="font-mono text-[var(--studio-text)]">
+                {audioDuration > 0 ? `${audioDuration.toFixed(3)}s` : "0.000s"}
+              </span>
             </p>
           </div>
-        ) : (
-          captions.map((cap) => (
-            <CaptionSegmentCard
-              key={cap.id}
-              caption={cap}
-              isActive={cap.id === activeCaptionId}
-              showTelugu={showTelugu}
-              showEnglish={showEnglish}
-              captionLanguage={captionLanguage}
-              englishMode={englishMode}
-              audioDuration={audioDuration}
-              currentTime={currentTime}
-              onSeekTo={onSeekTo}
-              onUpdateCaption={onUpdateCaption}
-              onSplitCaption={onSplitCaption}
-              onDeleteCaption={onDeleteCaption}
-              onAutoTransliterate={onAutoTransliterate}
-            />
-          ))
-        )}
+
+          <button
+            type="button"
+            disabled={!hasAudio || audioDuration <= 0.2}
+            onClick={onAddCaption}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-[var(--studio-surface)] hover:bg-[var(--studio-surface-hover)] text-[var(--studio-accent-text)] border border-[#EAB308]/35 text-xs font-medium disabled:opacity-40 transition-colors shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Add Segment
+          </button>
+        </div>
+
+        <div
+          className="grid grid-cols-2 p-0.5 rounded-md bg-[var(--studio-input)] border border-[var(--studio-border)]"
+          role="tablist"
+          aria-label="Right Panel View"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={rightTab === "segments"}
+            onClick={() => setRightTab("segments")}
+            className={`py-1 rounded text-[11px] font-semibold transition-colors ${
+              rightTab === "segments"
+                ? "bg-[var(--studio-surface)] text-[var(--studio-accent-text)] shadow-sm"
+                : "text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
+            }`}
+          >
+            Segments ({captions.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={rightTab === "style"}
+            onClick={() => setRightTab("style")}
+            className={`py-1 rounded text-[11px] font-semibold transition-colors ${
+              rightTab === "style"
+                ? "bg-[var(--studio-surface)] text-[var(--studio-accent-text)] shadow-sm"
+                : "text-[var(--studio-muted)] hover:text-[var(--studio-text)]"
+            }`}
+          >
+            Style & Colors
+          </button>
+        </div>
       </div>
+
+      {rightTab === "style" && teluguStyle && englishStyle ? (
+        <div className="flex-1 overflow-y-auto p-4">
+          <CaptionStyleControls
+            captionLanguage={captionLanguage}
+            englishMode={englishMode}
+            teluguStyle={teluguStyle}
+            onTeluguStyleChange={onTeluguStyleChange}
+            englishStyle={englishStyle}
+            onEnglishStyleChange={onEnglishStyleChange}
+            containerStyle={containerStyle}
+            onContainerStyleChange={onContainerStyleChange}
+            fxStyle={fxStyle}
+            onFxStyleChange={onFxStyleChange}
+            animationId={animationId}
+            onAnimationChange={onAnimationChange}
+            animationSpeed={animationSpeed}
+            onAnimationSpeedChange={onAnimationSpeedChange}
+            animationIntensity={animationIntensity}
+            onAnimationIntensityChange={onAnimationIntensityChange}
+            onHighlightColorPick={onHighlightColorPick}
+            showFontCards={false}
+            compact={true}
+          />
+        </div>
+      ) : (
+        <div className="flex-1 overflow-y-auto divide-y divide-[var(--studio-border)]">
+          {captions.length === 0 ? (
+            <div className="p-8 text-center space-y-2">
+              <Clock className="w-6 h-6 text-[var(--studio-muted)] mx-auto" />
+              <p className="text-xs text-[var(--studio-text)] font-medium">
+                No caption segments yet
+              </p>
+              <p className="text-[11px] text-[var(--studio-muted)]">
+                Upload a Telugu audio file or click Add Segment to create timed captions.
+              </p>
+            </div>
+          ) : (
+            captions.map((cap) => (
+              <CaptionSegmentCard
+                key={cap.id}
+                caption={cap}
+                isActive={cap.id === activeCaptionId}
+                showTelugu={showTelugu}
+                showEnglish={showEnglish}
+                captionLanguage={captionLanguage}
+                englishMode={englishMode}
+                audioDuration={audioDuration}
+                currentTime={currentTime}
+                onSeekTo={onSeekTo}
+                onUpdateCaption={onUpdateCaption}
+                onSplitCaption={onSplitCaption}
+                onDeleteCaption={onDeleteCaption}
+                onAutoTransliterate={onAutoTransliterate}
+              />
+            ))
+          )}
+        </div>
+      )}
     </aside>
   );
 }
